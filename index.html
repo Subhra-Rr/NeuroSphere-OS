@@ -3,7 +3,34 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Google AI Studio App</title>
+    <title>NeuroSphere OS - Autonomous Academic Intelligence System</title>
+    <script>
+      (function() {
+        window.addEventListener('unhandledrejection', function(e) {
+          if (e && e.reason) {
+            var msg = String(e.reason.message || e.reason || '');
+            if (msg.toLowerCase().indexOf('websocket') !== -1 || msg.toLowerCase().indexOf('vite') !== -1) {
+              e.preventDefault();
+              if (e.stopPropagation) e.stopPropagation();
+              if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+              return false;
+            }
+          }
+        }, true);
+
+        window.addEventListener('error', function(e) {
+          if (e) {
+            var msg = String(e.message || e.error || '');
+            if (msg.toLowerCase().indexOf('websocket') !== -1 || msg.toLowerCase().indexOf('vite') !== -1) {
+              e.preventDefault();
+              if (e.stopPropagation) e.stopPropagation();
+              if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+              return false;
+            }
+          }
+        }, true);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
