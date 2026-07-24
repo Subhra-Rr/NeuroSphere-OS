@@ -1,0 +1,6 @@
+{
+  "name": "NeuroSphere OS",
+  "description": "The Autonomous Academic Operating System - AI-Powered Learning Ecosystem",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,225 @@
+import React, { useState } from 'react';
+import { Header } from './components/common/Header';
+import { Navigation } from './components/common/Navigation';
+import { CommandPalette } from './components/common/CommandPalette';
+import { DigitalTwinView } from './components/digital-twin/DigitalTwinView';
+import { KnowledgeGraphView } from './components/knowledge-graph/KnowledgeGraphView';
+import { MemoryEngineView } from './components/memory-engine/MemoryEngineView';
+import { CareerResumeView } from './components/career-resume/CareerResumeView';
+import { InterviewCoachView } from './components/interview-coach/InterviewCoachView';
+import { CodeAnalysisView } from './components/code-analysis/CodeAnalysisView';
+import { SemesterPredictorView } from './components/semester-predictor/SemesterPredictorView';
+import { BlueprintExplorerView } from './components/blueprint-explorer/BlueprintExplorerView';
+import { AITerminalView } from './components/terminal/AITerminalView';
+import { DigitalTwinState, KnowledgeNode, Flashcard } from './types';
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState<string>('twin');
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
+  const [selectedBlueprintId, setSelectedBlueprintId] = useState<string>('01');
+
+  // Digital Learning Twin State
+  const [twinState, setTwinState] = useState<DigitalTwinState>({
+    studentName: 'Alex Rivera',
+    academicLevel: 'Senior Undergraduate / Masters Candidate',
+    major: 'Computer Science & AI Systems Architecture',
+    cognitiveFatigue: 32,
+    learningVelocity: 14.2,
+    retentionIndex: 88.5,
+    knowledgeDepthScore: 742,
+    overallMastery: 84,
+    interviewReadiness: 78,
+    codingProficiency: 82,
+    weakConcepts: ['Graph Algorithms', 'Dynamic Programming', 'Memory Leak Profiling'],
+    strongConcepts: ['System Design', 'React Virtual DOM', 'REST API Architecture'],
+    lastActive: 'Just now',
+    recommendedFocus: 'Review Dynamic Programming state transitions and practice 2 graph visualizers.',
+  });
+
+  // Initial Knowledge Nodes
+  const [nodes, setNodes] = useState<KnowledgeNode[]>([
+    {
+      id: 'node-1',
+      title: 'Distributed Systems & Raft Consensus',
+      category: 'System Architecture',
+      masteryLevel: 88,
+      complexity: 'Intermediate',
+      prerequisites: [],
+      nextNodes: ['node-2'],
+      summary: 'Leader election, log replication, safety invariants, and joint consensus membership changes.',
+      estimatedHours: 6,
+      retentionDaysLeft: 12,
+    },
+    {
+      id: 'node-2',
+      title: 'B-Tree & LSM-Tree Storage Kernels',
+      category: 'Database Internals',
+      masteryLevel: 75,
+      complexity: 'Advanced',
+      prerequisites: ['node-1'],
+      nextNodes: ['node-3'],
+      summary: 'Write-Ahead Logging (WAL), SSables, Memtable flushing, and compactions in LSM engines.',
+      estimatedHours: 8,
+      retentionDaysLeft: 5,
+    },
+    {
+      id: 'node-3',
+      title: 'Attention Matrix & Transformer Derivatives',
+      category: 'AI & Neural Networks',
+      masteryLevel: 92,
+      complexity: 'Advanced',
+      prerequisites: [],
+      nextNodes: [],
+      summary: 'Scaled dot-product attention equations, multi-head projection matrices, and KV-caching.',
+      estimatedHours: 10,
+      retentionDaysLeft: 14,
+    },
+  ]);
+
+  // Initial Flashcards
+  const [flashcards, setFlashcards] = useState<Flashcard[]>([
+    {
+      id: 'fc-101',
+      conceptId: 'Distributed Systems',
+      question: 'What is the primary difference between Raft and Paxos consensus algorithms?',
+      answer: 'Raft breaks consensus into explicit sub-problems (Leader Election, Log Replication, Safety) with strong leader invariants, making it easier to reason about than Multi-Paxos.',
+      difficulty: 'Medium',
+      lastReviewed: 'Yesterday',
+      nextReviewDate: 'Tomorrow',
+      stabilityScore: 0.85,
+      repetitionCount: 4,
+    },
+    {
+      id: 'fc-102',
+      conceptId: 'Database Internals',
+      question: 'Why do LSM-Tree storage engines outperform B-Trees for write-heavy workloads?',
+      answer: 'LSM-Trees transform random disk writes into sequential appends to an in-memory Memtable and disk WAL, deferring merge compactions.',
+      difficulty: 'Hard',
+      lastReviewed: '3 days ago',
+      nextReviewDate: 'Today',
+      stabilityScore: 0.62,
+      repetitionCount: 2,
+    },
+  ]);
+
+  const handleAddNodes = (newNodes: KnowledgeNode[]) => {
+    setNodes((prev) => {
+      const existingIds = new Set(prev.map((n) => n.id));
+      const filteredNew = newNodes.filter((n) => !existingIds.has(n.id));
+      return [...filteredNew, ...prev];
+    });
+  };
+
+  const handleUpdateFlashcard = (cardId: string, difficulty: 'Easy' | 'Medium' | 'Hard') => {
+    setFlashcards((prev) =>
+      prev.map((c) =>
+        c.id === cardId
+          ? {
+              ...c,
+              difficulty,
+              repetitionCount: c.repetitionCount + 1,
+              lastReviewed: 'Just now',
+            }
+          : c
+      )
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-cyan-500/30 selection:text-cyan-200">
+      {/* Operating System Header */}
+      <Header
+        onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+        onOpenTerminal={() => setActiveTab('terminal')}
+        activeModule={
+          activeTab === 'twin'
+            ? 'Digital Learning Twin'
+            : activeTab === 'graph'
+            ? 'Knowledge Graph'
+            : activeTab === 'memory'
+            ? 'Memory Engine'
+            : activeTab === 'career'
+            ? 'Career & Resume'
+            : activeTab === 'interview'
+            ? 'AI Interview Coach'
+            : activeTab === 'code'
+            ? 'Code & Refactor'
+            : activeTab === 'semester'
+            ? 'Semester Predictor'
+            : activeTab === 'blueprint'
+            ? 'Blueprint Specifications'
+            : 'AI OS Cyber Terminal'
+        }
+      />
+
+      {/* Cyber Navigation Bar */}
+      <Navigation activeTab={activeTab} onTabChange={setActiveTab} />
+
+      {/* Main Content Workspace */}
+      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 md:p-8 space-y-6">
+        {activeTab === 'twin' && (
+          <DigitalTwinView
+            twinState={twinState}
+            onUpdateTwinState={setTwinState}
+            onNavigateToTab={setActiveTab}
+          />
+        )}
+
+        {activeTab === 'graph' && (
+          <KnowledgeGraphView
+            nodes={nodes}
+            onAddNodes={handleAddNodes}
+            onNavigateToTab={setActiveTab}
+          />
+        )}
+
+        {activeTab === 'memory' && (
+          <MemoryEngineView
+            flashcards={flashcards}
+            onUpdateFlashcard={handleUpdateFlashcard}
+          />
+        )}
+
+        {activeTab === 'career' && <CareerResumeView />}
+
+        {activeTab === 'interview' && <InterviewCoachView />}
+
+        {activeTab === 'code' && <CodeAnalysisView />}
+
+        {activeTab === 'semester' && <SemesterPredictorView />}
+
+        {activeTab === 'blueprint' && (
+          <BlueprintExplorerView selectedDocId={selectedBlueprintId} />
+        )}
+
+        {activeTab === 'terminal' && (
+          <AITerminalView onNavigateToTab={setActiveTab} />
+        )}
+      </main>
+
+      {/* Command Palette Modal */}
+      <CommandPalette
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        onSelectTab={setActiveTab}
+        onOpenBlueprint={(docId) => {
+          setSelectedBlueprintId(docId);
+          setActiveTab('blueprint');
+        }}
+      />
+
+      {/* Footer OS Status Bar */}
+      <footer className="border-t border-slate-800/80 bg-slate-950/80 backdrop-blur-md px-4 py-3 text-[11px] font-mono text-slate-500">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+          <div>
+            NEUROSPHERE OS &bull; Autonomous Academic Operating System &bull; Production Architecture
+          </div>
+          <div className="flex items-center gap-4">
+            <span>Server: <strong className="text-emerald-400">0.0.0.0:3000</strong></span>
+            <span>Gemini SDK: <strong className="text-cyan-400">@google/genai</strong></span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
