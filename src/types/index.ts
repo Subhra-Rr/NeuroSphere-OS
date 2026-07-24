@@ -117,3 +117,115 @@ export interface BlueprintDoc {
   content: string;
   readTimeMinutes: number;
 }
+
+// Authentication & Role-Based Access Control
+export type UserRole = 'Student' | 'TeachingAssistant' | 'Professor' | 'AIAgent';
+
+export interface UserSession {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  token: string;
+  avatarUrl?: string;
+  permissions: string[];
+}
+
+export interface SecurityAuditLog {
+  id: string;
+  timestamp: string;
+  user: string;
+  action: string;
+  ip: string;
+  status: 'SUCCESS' | 'BLOCKED' | 'WARNING';
+  details: string;
+}
+
+// AI Study Planner & Revision
+export interface StudyScheduleItem {
+  id: string;
+  day: string;
+  timeSlot: string;
+  topic: string;
+  courseCode: string;
+  focusType: 'New Concept' | 'Ebbinghaus SRS Review' | 'Coding Practice' | 'Exam Prep';
+  durationMinutes: number;
+  completed: boolean;
+}
+
+export interface HabitTrackerItem {
+  id: string;
+  title: string;
+  category: 'Cognitive' | 'Coding' | 'Revision' | 'Wellness';
+  streakDays: number;
+  targetDailyMinutes: number;
+  completedToday: boolean;
+}
+
+// Semantic RAG Search Engine
+export interface RagSearchResult {
+  documentTitle: string;
+  filename: string;
+  snippet: string;
+  cosineSimilarityScore: number;
+  category: string;
+}
+
+// Notes & Assignments
+export interface StudentNote {
+  id: string;
+  title: string;
+  courseCode: string;
+  content: string;
+  tags: string[];
+  lastUpdated: string;
+  aiSummarizedKeyPoints?: string[];
+}
+
+export interface StudentAssignment {
+  id: string;
+  title: string;
+  courseCode: string;
+  dueDate: string;
+  status: 'Pending' | 'In Review' | 'Submitted' | 'Graded';
+  grade?: string;
+  aiPreGradeEstimate?: string;
+  feedbackSnippet?: string;
+}
+
+// Placement & Skill Radar
+export interface SkillRadarMetric {
+  subject: string;
+  currentProficiency: number; // 0 - 100
+  targetIndustryBenchmark: number; // 0 - 100
+}
+
+export interface PlacementStage {
+  id: string;
+  companyName: string;
+  role: string;
+  stage: 'Applied' | 'Online Assessment' | 'Technical Round' | 'System Design' | 'Offer Extended';
+  date: string;
+  atsMatchScore: number;
+  notes: string;
+}
+
+// Gamification Engine
+export interface AchievementBadge {
+  id: string;
+  title: string;
+  description: string;
+  category: 'Mastery' | 'Consistency' | 'System Architect' | 'Code Ninja';
+  iconName: string;
+  unlocked: boolean;
+  unlockedAt?: string;
+  xpReward: number;
+}
+
+export interface GamificationState {
+  xpPoints: number;
+  level: number;
+  levelTitle: string;
+  currentStreak: number;
+  badges: AchievementBadge[];
+}

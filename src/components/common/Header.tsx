@@ -4,12 +4,16 @@ import { Cpu, Terminal, Sparkles, Activity, ShieldCheck, Zap, Search } from 'luc
 interface HeaderProps {
   onOpenCommandPalette: () => void;
   onOpenTerminal: () => void;
+  onOpenSecurityModal: () => void;
+  activeRole?: string;
   activeModule: string;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   onOpenCommandPalette,
   onOpenTerminal,
+  onOpenSecurityModal,
+  activeRole = 'Student',
   activeModule,
 }) => {
   const [latency, setLatency] = useState<number>(18);
@@ -101,6 +105,16 @@ export const Header: React.FC<HeaderProps> = ({
               {memoryUsage}MB
             </span>
           </div>
+
+          {/* Security & Role Manager Button */}
+          <button
+            onClick={onOpenSecurityModal}
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 text-xs text-slate-200 border border-slate-800 font-mono transition-all cursor-pointer"
+            title="Manage Auth & Role Access"
+          >
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="text-[11px] font-bold text-emerald-400">[{activeRole}]</span>
+          </button>
 
           {/* Terminal Launcher */}
           <button

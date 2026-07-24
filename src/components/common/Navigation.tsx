@@ -9,6 +9,9 @@ import {
   GraduationCap,
   FileText,
   Terminal,
+  Calendar,
+  BookOpen,
+  Target,
 } from 'lucide-react';
 
 export interface NavTab {
@@ -21,8 +24,11 @@ export interface NavTab {
 
 export const NAV_TABS: NavTab[] = [
   { id: 'twin', label: 'Digital Twin', icon: Brain, badge: 'LIVE', category: 'core' },
+  { id: 'planner', label: 'Study Planner', icon: Calendar, badge: 'NEW', category: 'core' },
   { id: 'graph', label: 'Knowledge Graph', icon: Network, category: 'core' },
   { id: 'memory', label: 'Memory Engine', icon: Activity, badge: 'SRS', category: 'core' },
+  { id: 'workspace', label: 'Notes & RAG', icon: BookOpen, badge: 'RAG', category: 'ai' },
+  { id: 'placement', label: 'Placement & Radar', icon: Target, badge: 'NEW', category: 'ai' },
   { id: 'career', label: 'Career & Resume', icon: Briefcase, category: 'ai' },
   { id: 'interview', label: 'AI Interview Coach', icon: Mic, badge: 'AI', category: 'ai' },
   { id: 'code', label: 'Code & Refactor', icon: Code2, category: 'ai' },

@@ -11,12 +11,27 @@ import { CodeAnalysisView } from './components/code-analysis/CodeAnalysisView';
 import { SemesterPredictorView } from './components/semester-predictor/SemesterPredictorView';
 import { BlueprintExplorerView } from './components/blueprint-explorer/BlueprintExplorerView';
 import { AITerminalView } from './components/terminal/AITerminalView';
-import { DigitalTwinState, KnowledgeNode, Flashcard } from './types';
+import { StudyPlannerView } from './components/study-planner/StudyPlannerView';
+import { WorkspaceNotesView } from './components/workspace-notes/WorkspaceNotesView';
+import { PlacementRadarView } from './components/placement-radar/PlacementRadarView';
+import { SecurityAuthModal } from './components/security-auth/SecurityAuthModal';
+import { DigitalTwinState, KnowledgeNode, Flashcard, UserSession } from './types';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<string>('twin');
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
+  const [isSecurityModalOpen, setIsSecurityModalOpen] = useState<boolean>(false);
   const [selectedBlueprintId, setSelectedBlueprintId] = useState<string>('01');
+
+  // User Session & Security RBAC State
+  const [userSession, setUserSession] = useState<UserSession>({
+    id: 'usr-101',
+    name: 'ALEX RIVERA',
+    email: 'alex.rivera@neurosphere.edu',
+    role: 'Student',
+    token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.nsos_active',
+    permissions: ['read', 'write', 'execute'],
+  });
 
   // Digital Learning Twin State
   const [twinState, setTwinState] = useState<DigitalTwinState>({
@@ -131,13 +146,21 @@ export default function App() {
       <Header
         onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
         onOpenTerminal={() => setActiveTab('terminal')}
+        onOpenSecurityModal={() => setIsSecurityModalOpen(true)}
+        activeRole={userSession.role}
         activeModule={
           activeTab === 'twin'
             ? 'Digital Learning Twin'
+            : activeTab === 'planner'
+            ? 'AI Study Planner & Revision'
             : activeTab === 'graph'
             ? 'Knowledge Graph'
             : activeTab === 'memory'
             ? 'Memory Engine'
+            : activeTab === 'workspace'
+            ? 'Notes & RAG Search'
+            : activeTab === 'placement'
+            ? 'Placement & Skill Radar'
             : activeTab === 'career'
             ? 'Career & Resume'
             : activeTab === 'interview'
@@ -165,6 +188,8 @@ export default function App() {
           />
         )}
 
+        {activeTab === 'planner' && <StudyPlannerView />}
+
         {activeTab === 'graph' && (
           <KnowledgeGraphView
             nodes={nodes}
@@ -179,6 +204,10 @@ export default function App() {
             onUpdateFlashcard={handleUpdateFlashcard}
           />
         )}
+
+        {activeTab === 'workspace' && <WorkspaceNotesView />}
+
+        {activeTab === 'placement' && <PlacementRadarView />}
 
         {activeTab === 'career' && <CareerResumeView />}
 
@@ -206,6 +235,14 @@ export default function App() {
           setSelectedBlueprintId(docId);
           setActiveTab('blueprint');
         }}
+      />
+
+      {/* Security Auth & Role Manager Modal */}
+      <SecurityAuthModal
+        isOpen={isSecurityModalOpen}
+        onClose={() => setIsSecurityModalOpen(false)}
+        currentSession={userSession}
+        onUpdateSession={setUserSession}
       />
 
       {/* Footer OS Status Bar */}

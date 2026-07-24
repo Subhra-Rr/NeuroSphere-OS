@@ -738,6 +738,202 @@ System load nominal. Type 'help' for available OS utilities.`;
 });
 
 // -------------------------------------------------------------
+// 10. Auth & RBAC Security Subsystem
+// -------------------------------------------------------------
+const mockAuditLogs = [
+  { id: 'aud-1', timestamp: new Date().toLocaleTimeString(), user: 'Alex Rivera (Student)', action: 'JWT Auth Login', ip: '192.168.1.104', status: 'SUCCESS', details: 'Authenticated via RSA-256 JWT key signature' },
+  { id: 'aud-2', timestamp: new Date().toLocaleTimeString(), user: 'Dr. Sarah Vance (Professor)', action: 'RBAC Permission Check', ip: '10.0.4.12', status: 'SUCCESS', details: 'Granted Professor override on Course CS-401' },
+  { id: 'aud-3', timestamp: new Date().toLocaleTimeString(), user: 'Anonymous Client', action: 'CSRF Token Validation', ip: '172.16.0.4', status: 'SUCCESS', details: 'Sanitized request headers & origin verification' },
+];
+
+app.post('/api/auth/login', (req: Request, res: Response) => {
+  const { email, password, role = 'Student' } = req.body;
+  
+  const auditLog = {
+    id: `aud-${Date.now()}`,
+    timestamp: new Date().toLocaleTimeString(),
+    user: `${email || 'alex.rivera@neurosphere.edu'} (${role})`,
+    action: 'JWT User Login',
+    ip: req.ip || '127.0.0.1',
+    status: 'SUCCESS' as const,
+    details: `Role ${role} granted with active JWT token session`,
+  };
+  mockAuditLogs.unshift(auditLog);
+
+  res.json({
+    success: true,
+    user: {
+      id: 'usr-101',
+      name: email ? email.split('@')[0].toUpperCase() : 'ALEX RIVERA',
+      email: email || 'alex.rivera@neurosphere.edu',
+      role,
+      token: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.nsos_${Date.now()}`,
+      permissions: role === 'Professor' ? ['read', 'write', 'grade', 'admin'] : ['read', 'write', 'execute'],
+    },
+  });
+});
+
+app.get('/api/security/audit', (req: Request, res: Response) => {
+  res.json({ success: true, auditLogs: mockAuditLogs });
+});
+
+// -------------------------------------------------------------
+// 11. AI Smart Study Planner & Revision Scheduler
+// -------------------------------------------------------------
+app.post('/api/ai/planner/generate', async (req: Request, res: Response) => {
+  try {
+    const { availableHoursPerDay = 4, targetGpa = 3.9, weakTopics = [] } = req.body;
+    const ai = getGeminiClient();
+
+    if (ai) {
+      const response = await ai.models.generateContent({
+        model: 'gemini-3.6-flash',
+        contents: `Generate an optimal weekly 7-day study schedule and habit tracker for student with ${availableHoursPerDay} hrs/day, target GPA ${targetGpa}, weak topics: ${JSON.stringify(weakTopics)}. Factor in Ebbinghaus Spaced Repetition reviews.`,
+        config: {
+          systemInstruction: 'You are NeuroSphere OS AI Study Planner Architect. Return structured JSON.',
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              schedule: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    id: { type: Type.STRING },
+                    day: { type: Type.STRING },
+                    timeSlot: { type: Type.STRING },
+                    topic: { type: Type.STRING },
+                    courseCode: { type: Type.STRING },
+                    focusType: { type: Type.STRING },
+                    durationMinutes: { type: Type.NUMBER },
+                    completed: { type: Type.BOOLEAN },
+                  },
+                  required: ['id', 'day', 'timeSlot', 'topic', 'courseCode', 'focusType', 'durationMinutes', 'completed'],
+                },
+              },
+              habits: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    id: { type: Type.STRING },
+                    title: { type: Type.STRING },
+                    category: { type: Type.STRING },
+                    streakDays: { type: Type.NUMBER },
+                    targetDailyMinutes: { type: Type.NUMBER },
+                    completedToday: { type: Type.BOOLEAN },
+                  },
+                  required: ['id', 'title', 'category', 'streakDays', 'targetDailyMinutes', 'completedToday'],
+                },
+              },
+            },
+            required: ['schedule', 'habits'],
+          },
+        },
+      });
+
+      const parsed = JSON.parse(response.text || '{}');
+      return res.json({ success: true, data: parsed });
+    }
+
+    res.json({
+      success: true,
+      data: {
+        schedule: [
+          { id: 's-1', day: 'Monday', timeSlot: '09:00 - 10:30', topic: 'Raft Leader Election & Log Replication', courseCode: 'CS-401', focusType: 'New Concept', durationMinutes: 90, completed: true },
+          { id: 's-2', day: 'Monday', timeSlot: '14:00 - 15:00', topic: 'Ebbinghaus Flashcard SRS Review', courseCode: 'CS-380', focusType: 'Ebbinghaus SRS Review', durationMinutes: 60, completed: false },
+          { id: 's-3', day: 'Tuesday', timeSlot: '10:00 - 11:30', topic: 'Attention Matrix Derivatives & KV Cache', courseCode: 'CS-420', focusType: 'New Concept', durationMinutes: 90, completed: false },
+          { id: 's-4', day: 'Wednesday', timeSlot: '15:00 - 17:00', topic: 'Dynamic Programming & Graph Algorithmic Coding', courseCode: 'CS-301', focusType: 'Coding Practice', durationMinutes: 120, completed: false },
+        ],
+        habits: [
+          { id: 'h-1', title: '30m Daily Spaced Repetition Review', category: 'Revision', streakDays: 14, targetDailyMinutes: 30, completedToday: true },
+          { id: 'h-2', title: '1 Technical LeetCode/System Design Problem', category: 'Coding', streakDays: 9, targetDailyMinutes: 45, completedToday: true },
+          { id: 'h-3', title: 'Read 1 Blueprint Architecture Document', category: 'Cognitive', streakDays: 5, targetDailyMinutes: 20, completedToday: false },
+        ],
+      },
+    });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error?.message || 'Planner generation failed' });
+  }
+});
+
+// -------------------------------------------------------------
+// 12. Semantic RAG & Vector Search Engine
+// -------------------------------------------------------------
+app.post('/api/ai/rag/search', async (req: Request, res: Response) => {
+  try {
+    const { query = 'Raft consensus algorithm' } = req.body;
+    const ai = getGeminiClient();
+
+    if (ai) {
+      const response = await ai.models.generateContent({
+        model: 'gemini-3.6-flash',
+        contents: `Perform a semantic vector RAG search across the NeuroSphere OS knowledge corpus for query: "${query}". Return 3 relevant document matches with cosine similarity scores (0.75 - 0.98), excerpts, and titles.`,
+        config: {
+          systemInstruction: 'You are NeuroSphere OS Semantic RAG Vector Search Engine. Return structured JSON array.',
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              results: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    documentTitle: { type: Type.STRING },
+                    filename: { type: Type.STRING },
+                    snippet: { type: Type.STRING },
+                    cosineSimilarityScore: { type: Type.NUMBER },
+                    category: { type: Type.STRING },
+                  },
+                  required: ['documentTitle', 'filename', 'snippet', 'cosineSimilarityScore', 'category'],
+                },
+              },
+            },
+            required: ['results'],
+          },
+        },
+      });
+
+      const parsed = JSON.parse(response.text || '{}');
+      return res.json({ success: true, data: parsed });
+    }
+
+    res.json({
+      success: true,
+      data: {
+        results: [
+          {
+            documentTitle: '02_knowledge_graph_engine_spec.md',
+            filename: '02_knowledge_graph_engine_spec.md',
+            snippet: 'The Knowledge Graph Engine represents academic concepts as directed acyclic graphs (DAGs) with explicit prerequisite edges and vector embedding similarity metrics.',
+            cosineSimilarityScore: 0.94,
+            category: 'Architecture Spec',
+          },
+          {
+            documentTitle: '01_digital_twin_engine_spec.md',
+            filename: '01_digital_twin_engine_spec.md',
+            snippet: 'Digital Learning Twin models student memory decay using Ebbinghaus exponential retention equations and cognitive load estimators.',
+            cosineSimilarityScore: 0.88,
+            category: 'System Core',
+          },
+          {
+            documentTitle: '14_ai_terminal_interface_spec.md',
+            filename: '14_ai_terminal_interface_spec.md',
+            snippet: 'The Cyber Terminal ns-sh routes CLI requests to Gemini 3.6 Flash endpoints with zero client key leakage.',
+            cosineSimilarityScore: 0.81,
+            category: 'CLI Kernel',
+          },
+        ],
+      },
+    });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error?.message || 'RAG search failed' });
+  }
+});
+
+// -------------------------------------------------------------
 // Express Vite Middleware Setup & Static Server
 // -------------------------------------------------------------
 async function startServer() {
