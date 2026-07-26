@@ -46,29 +46,18 @@ export default function App() {
       } catch {}
     }
     return {
-      id: 'usr-101',
-      name: 'ALEX RIVERA',
-      email: 'alex.rivera@neurosphere.edu',
+      id: 'usr-google-active',
+      name: 'S. D. Sabat',
+      email: 'sdsabat2006@gmail.com',
       role: 'Student',
-      token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.nsos_active',
-      permissions: ['read', 'write', 'execute'],
+      token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.google_oauth_verified',
+      permissions: ['read', 'write', 'execute', 'ai_planner'],
     };
   });
 
-  const handleLoginSuccess = (session: UserSession) => {
-    setUserSession(session);
-    setIsAuthenticated(true);
-  };
-
-  const handleLogout = () => {
-    localStorage.removeItem('neurosphere_session');
-    setIsAuthenticated(false);
-  };
-
-
   // Digital Learning Twin State
-  const [twinState, setTwinState] = useState<DigitalTwinState>({
-    studentName: 'Alex Rivera',
+  const [twinState, setTwinState] = useState<DigitalTwinState>(() => ({
+    studentName: userSession.name || 'S. D. Sabat',
     academicLevel: 'Senior Undergraduate / Masters Candidate',
     major: 'Computer Science & AI Systems Architecture',
     cognitiveFatigue: 32,
@@ -82,7 +71,31 @@ export default function App() {
     strongConcepts: ['System Design', 'React Virtual DOM', 'REST API Architecture'],
     lastActive: 'Just now',
     recommendedFocus: 'Review Dynamic Programming state transitions and practice 2 graph visualizers.',
-  });
+  }));
+
+  // Synchronize student name across Digital Twin and UI views whenever session changes
+  useEffect(() => {
+    if (userSession?.name) {
+      setTwinState((prev) => ({
+        ...prev,
+        studentName: userSession.name,
+      }));
+    }
+  }, [userSession?.name]);
+
+  const handleLoginSuccess = (session: UserSession) => {
+    setUserSession(session);
+    setTwinState((prev) => ({
+      ...prev,
+      studentName: session.name,
+    }));
+    setIsAuthenticated(true);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('neurosphere_session');
+    setIsAuthenticated(false);
+  };
 
   // Initial Knowledge Nodes
   const [nodes, setNodes] = useState<KnowledgeNode[]>([
@@ -276,9 +289,9 @@ export default function App() {
 
         {activeTab === 'research' && <ResearchLabView />}
 
-        {activeTab === 'portfolio' && <OpenSourcePortfolioView />}
+        {activeTab === 'portfolio' && <OpenSourcePortfolioView studentName={userSession.name} />}
 
-        {activeTab === 'campus' && <TeamCampusView />}
+        {activeTab === 'campus' && <TeamCampusView userName={userSession.name} />}
 
         {activeTab === 'workspace' && <WorkspaceNotesView />}
 

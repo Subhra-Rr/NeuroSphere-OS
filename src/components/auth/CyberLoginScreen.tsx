@@ -79,6 +79,39 @@ export const CyberLoginScreen: React.FC<CyberLoginScreenProps> = ({ onLoginSucce
   const [isScanningBiometric, setIsScanningBiometric] = useState(false);
   const [scanProgress, setScanProgress] = useState(0);
 
+  // Google OAuth Popup Modal state
+  const [isGoogleModalOpen, setIsGoogleModalOpen] = useState(false);
+  const [googleCustomEmail, setGoogleCustomEmail] = useState('');
+  const [isVerifyingGoogleToken, setIsVerifyingGoogleToken] = useState(false);
+
+  const handleGoogleSignInClick = () => {
+    setIsGoogleModalOpen(true);
+  };
+
+  const handleConfirmGoogleUser = (googleName: string, googleEmail: string, avatarUrl?: string) => {
+    setIsVerifyingGoogleToken(true);
+    setIsAuthenticating(true);
+
+    setTimeout(() => {
+      const session: UserSession = {
+        id: `usr-google-${Math.floor(1000 + Math.random() * 9000)}`,
+        name: googleName,
+        email: googleEmail,
+        role: 'Student',
+        token: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.google_oauth_verified`,
+        permissions: ['read', 'write', 'execute', 'ai_planner', 'research_vault'],
+      };
+
+      if (rememberMe) {
+        localStorage.setItem('neurosphere_session', JSON.stringify(session));
+      }
+
+      setIsVerifyingGoogleToken(false);
+      setIsGoogleModalOpen(false);
+      onLoginSuccess(session);
+    }, 900);
+  };
+
   // Boot sequence messages
   const bootLogs = [
     'INITIALIZING NEUROSPHERE KERNEL v4.9.2...',
@@ -107,7 +140,7 @@ export const CyberLoginScreen: React.FC<CyberLoginScreenProps> = ({ onLoginSucce
     setTimeout(() => {
       const session: UserSession = {
         id: `usr-${Math.floor(100 + Math.random() * 900)}`,
-        name: preset.name.toUpperCase(),
+        name: preset.name,
         email: preset.email,
         role: preset.role,
         token: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${preset.role.toLowerCase()}_active`,
@@ -133,10 +166,13 @@ export const CyberLoginScreen: React.FC<CyberLoginScreenProps> = ({ onLoginSucce
     setAuthError(null);
 
     setTimeout(() => {
-      const nameFromEmail = email.split('@')[0].replace('.', ' ').toUpperCase();
+      const nameParts = email.split('@')[0].split(/[\._]/);
+      const nameFromEmail = nameParts
+        .map((p) => (p ? p.charAt(0).toUpperCase() + p.slice(1).toLowerCase() : ''))
+        .join(' ');
       const session: UserSession = {
         id: `usr-${Math.floor(100 + Math.random() * 900)}`,
-        name: nameFromEmail || 'AUTHENTICATED USER',
+        name: nameFromEmail || 'Authenticated User',
         email,
         role: selectedRole,
         token: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.custom_auth`,
@@ -245,7 +281,48 @@ export const CyberLoginScreen: React.FC<CyberLoginScreenProps> = ({ onLoginSucce
                   <Lock className="w-7 h-7" />
                 </div>
                 <h1 className="text-2xl font-bold text-slate-100 tracking-tight">System Security Gate</h1>
-                <p className="text-xs text-slate-400 mt-1 font-mono">Select your academic persona or scan biometrics to unseal OS workspace</p>
+                <p className="text-xs text-slate-400 mt-1 font-mono">Authenticate with your Google Account to unseal OS workspace</p>
+              </div>
+
+              {/* PRIMARY: Featured Google Sign-In Button */}
+              <div className="mb-6 space-y-3">
+                <button
+                  type="button"
+                  disabled={isAuthenticating}
+                  onClick={handleGoogleSignInClick}
+                  className="w-full py-3.5 px-4 bg-white hover:bg-slate-100 text-slate-900 font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-3 relative overflow-hidden group cursor-pointer border border-slate-200"
+                >
+                  {/* Google SVG Logo */}
+                  <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
+                    <path
+                      fill="#4285F4"
+                      d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+                    />
+                  </svg>
+                  <span className="text-sm tracking-wide">
+                    {isAuthenticating ? 'Connecting to Google OAuth...' : 'Sign in with Google'}
+                  </span>
+                </button>
+
+                <div className="relative flex items-center justify-center my-4">
+                  <div className="border-t border-slate-800 w-full" />
+                  <span className="bg-slate-900 px-3 text-[11px] font-mono text-slate-500 uppercase tracking-wider shrink-0">
+                    Or select persona / passkey
+                  </span>
+                  <div className="border-t border-slate-800 w-full" />
+                </div>
               </div>
 
               {/* Navigation Tabs */}
@@ -496,6 +573,116 @@ export const CyberLoginScreen: React.FC<CyberLoginScreenProps> = ({ onLoginSucce
           </span>
         </div>
       </footer>
+
+      {/* GOOGLE OAUTH OFFICIAL ACCOUNT SELECTOR MODAL */}
+      {isGoogleModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200">
+          <div className="w-full max-w-md bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 p-6 relative overflow-hidden font-sans">
+            {/* Top Google Header */}
+            <div className="text-center pb-4 border-b border-slate-100">
+              <div className="inline-flex items-center justify-center mb-2">
+                <svg className="w-8 h-8" viewBox="0 0 24 24">
+                  <path
+                    fill="#4285F4"
+                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+                  />
+                </svg>
+              </div>
+              <h2 className="text-xl font-bold text-slate-900 tracking-tight">Sign in with Google</h2>
+              <p className="text-xs text-slate-500 mt-0.5">to continue to <strong className="text-slate-800">NeuroSphere OS</strong></p>
+            </div>
+
+            {/* Google Accounts List */}
+            <div className="py-4 space-y-2">
+              <p className="text-xs font-semibold text-slate-600 uppercase tracking-wider px-1">Choose an account</p>
+
+              {/* Active Google Account Option */}
+              <button
+                type="button"
+                disabled={isVerifyingGoogleToken}
+                onClick={() => handleConfirmGoogleUser('S. D. Sabat', 'sdsabat2006@gmail.com')}
+                className="w-full text-left p-3.5 rounded-xl hover:bg-slate-50 border border-slate-200/80 hover:border-blue-500/50 transition-all flex items-center justify-between group cursor-pointer"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-sm shadow-sm ring-2 ring-blue-100">
+                    S
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-semibold text-slate-900 text-sm group-hover:text-blue-600 transition-colors">
+                        S. D. Sabat
+                      </span>
+                      <span className="px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 text-[10px] font-medium border border-emerald-200">
+                        Active Google Account
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-500">sdsabat2006@gmail.com</p>
+                  </div>
+                </div>
+                <div className="w-6 h-6 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </div>
+              </button>
+
+              {/* Custom Google Account Option Form */}
+              <div className="pt-2 border-t border-slate-100 space-y-2">
+                <label className="text-xs text-slate-600 font-medium block">Or enter another Google account email:</label>
+                <div className="flex gap-2">
+                  <input
+                    type="email"
+                    value={googleCustomEmail}
+                    onChange={(e) => setGoogleCustomEmail(e.target.value)}
+                    placeholder="your.email@gmail.com"
+                    className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-blue-500 focus:bg-white"
+                  />
+                  <button
+                    type="button"
+                    disabled={!googleCustomEmail || isVerifyingGoogleToken}
+                    onClick={() => {
+                      const name = googleCustomEmail.split('@')[0].replace('.', ' ');
+                      handleConfirmGoogleUser(name, googleCustomEmail);
+                    }}
+                    className="px-3 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold text-xs rounded-xl transition-colors"
+                  >
+                    Continue
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Verifying Spinner or Cancel Footer */}
+            {isVerifyingGoogleToken ? (
+              <div className="py-3 px-4 bg-blue-50 rounded-xl border border-blue-200 text-blue-800 text-xs font-mono flex items-center justify-center gap-2">
+                <Zap className="w-4 h-4 animate-spin text-blue-600" />
+                <span>EXCHANGING OAUTH 2.0 TOKENS & VERIFYING ID...</span>
+              </div>
+            ) : (
+              <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                <span>To continue, Google will share your profile with NeuroSphere OS.</span>
+                <button
+                  type="button"
+                  onClick={() => setIsGoogleModalOpen(false)}
+                  className="text-slate-600 hover:text-slate-900 font-medium hover:underline"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

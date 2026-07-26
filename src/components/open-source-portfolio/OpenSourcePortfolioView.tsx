@@ -14,7 +14,13 @@ import {
 } from 'lucide-react';
 import { GitHubRepository, GeneratedPortfolio } from '../../types';
 
-export const OpenSourcePortfolioView: React.FC = () => {
+interface OpenSourcePortfolioViewProps {
+  studentName?: string;
+}
+
+export const OpenSourcePortfolioView: React.FC<OpenSourcePortfolioViewProps> = ({
+  studentName = 'Alex Rivera',
+}) => {
   const [activeTab, setActiveTab] = useState<'tracker' | 'portfolio' | 'analytics'>('tracker');
 
   const [repos] = useState<GitHubRepository[]>([
@@ -44,9 +50,9 @@ export const OpenSourcePortfolioView: React.FC = () => {
     },
   ]);
 
-  const [portfolio] = useState<GeneratedPortfolio>({
-    title: 'Alex Rivera - AI & Distributed Systems Architect',
-    studentName: 'Alex Rivera',
+  const portfolio: GeneratedPortfolio = {
+    title: `${studentName} - AI & Distributed Systems Architect`,
+    studentName: studentName,
     headline: 'Senior CS Undergraduate & Open Source Contributor',
     summary: 'Specializing in distributed consensus algorithms, Gemini AI LLM integrations, and reactive full-stack web architectures.',
     featuredProjects: [
@@ -55,7 +61,7 @@ export const OpenSourcePortfolioView: React.FC = () => {
       'LSM-Tree Storage Engine with SkipList Memtable',
     ],
     skillTags: ['TypeScript', 'Go', 'Gemini 3.6 Flash', 'React', 'Docker', 'Distributed Systems'],
-  });
+  };
 
   return (
     <div className="space-y-6 font-sans">

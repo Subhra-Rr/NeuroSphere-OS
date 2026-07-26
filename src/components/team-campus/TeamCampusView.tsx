@@ -14,19 +14,23 @@ import {
 } from 'lucide-react';
 import { TeamKanbanTask, CampusEvent } from '../../types';
 
-export const TeamCampusView: React.FC = () => {
+interface TeamCampusViewProps {
+  userName?: string;
+}
+
+export const TeamCampusView: React.FC<TeamCampusViewProps> = ({ userName = 'You' }) => {
   const [activeTab, setActiveTab] = useState<'team' | 'campus'>('team');
   const [chatMessage, setChatMessage] = useState('');
   const [messages, setMessages] = useState([
-    { id: 'm-1', sender: 'Alex Rivera', role: 'Leader', text: 'Hey team, let’s finish the Raft Log Replication unit tests before tomorrow’s lab deadline.', time: '10:14 AM' },
+    { id: 'm-1', sender: userName || 'Leader', role: 'Leader', text: 'Hey team, let’s finish the Raft Log Replication unit tests before tomorrow’s lab deadline.', time: '10:14 AM' },
     { id: 'm-2', sender: 'Maya Lin', role: 'Peer', text: 'Submitted PR #14 covering partition split vote test cases!', time: '10:20 AM' },
   ]);
 
   const [kanbanTasks, setKanbanTasks] = useState<TeamKanbanTask[]>([
-    { id: 'k-1', title: 'Implement Raft Leader Election Heartbeats', assignee: 'Alex', status: 'In Progress', priority: 'High' },
+    { id: 'k-1', title: 'Implement Raft Leader Election Heartbeats', assignee: userName.split(' ')[0], status: 'In Progress', priority: 'High' },
     { id: 'k-2', title: 'Design SkipList Memtable in C++', assignee: 'Maya', status: 'Peer Review', priority: 'High' },
     { id: 'k-3', title: 'Write Vector Search RAG Documentation', assignee: 'Jordan', status: 'Done', priority: 'Medium' },
-    { id: 'k-4', title: 'Configure JWT RBAC Authentication Middlware', assignee: 'Alex', status: 'Done', priority: 'High' },
+    { id: 'k-4', title: 'Configure JWT RBAC Authentication Middlware', assignee: userName.split(' ')[0], status: 'Done', priority: 'High' },
   ]);
 
   const [events] = useState<CampusEvent[]>([
@@ -39,7 +43,7 @@ export const TeamCampusView: React.FC = () => {
     if (!chatMessage.trim()) return;
     setMessages((prev) => [
       ...prev,
-      { id: `m-${Date.now()}`, sender: 'Alex Rivera (You)', role: 'Student', text: chatMessage, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
+      { id: `m-${Date.now()}`, sender: `${userName} (You)`, role: 'Student', text: chatMessage, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) },
     ]);
     setChatMessage('');
   };
