@@ -12,6 +12,7 @@ import {
   Award,
 } from 'lucide-react';
 import { Flashcard } from '../../types';
+import { safeFetchJson } from '../../utils/api';
 
 interface MemoryEngineViewProps {
   flashcards: Flashcard[];
@@ -49,13 +50,12 @@ export const MemoryEngineView: React.FC<MemoryEngineViewProps> = ({
   const handleRecalculateRetention = async () => {
     setIsPredicting(true);
     try {
-      const res = await fetch('/api/ai/memory/predict', {
+      const data = await safeFetchJson('/api/ai/memory/predict', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ flashcards }),
       });
 
-      const data = await res.json();
       if (data?.success && data?.data) {
         setRetentionData({
           overallRetentionRate: data.data.overallRetentionRate ?? 78,

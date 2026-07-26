@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Cpu, Terminal, Sparkles, Activity, ShieldCheck, Zap, Search } from 'lucide-react';
+import { safeFetchJson } from '../../utils/api';
 
 interface HeaderProps {
   onOpenCommandPalette: () => void;
@@ -22,17 +23,14 @@ export const Header: React.FC<HeaderProps> = ({
 
   useEffect(() => {
     // Check real backend status
-    fetch('/api/system/health')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.memory?.heapUsedMB) {
-          setMemoryUsage(data.memory.heapUsedMB);
-        }
-        if (typeof data?.aiEngineReady === 'boolean') {
-          setAiReady(data.aiEngineReady);
-        }
-      })
-      .catch(() => {});
+    safeFetchJson('/api/system/health').then((data) => {
+      if (data?.memory?.heapUsedMB) {
+        setMemoryUsage(data.memory.heapUsedMB);
+      }
+      if (typeof data?.aiEngineReady === 'boolean') {
+        setAiReady(data.aiEngineReady);
+      }
+    });
 
     const interval = setInterval(() => {
       setLatency(15 + Math.floor(Math.random() * 8));

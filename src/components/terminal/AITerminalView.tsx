@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Terminal, Send, Sparkles, Trash2, Shield, Cpu } from 'lucide-react';
 import { TerminalLog } from '../../types';
+import { safeFetchJson } from '../../utils/api';
 
 interface AITerminalViewProps {
   onNavigateToTab: (tabId: string) => void;
@@ -44,13 +45,12 @@ Type 'help' to inspect command reference or type any natural query.`,
     setIsExecuting(true);
 
     try {
-      const res = await fetch('/api/ai/terminal/execute', {
+      const data = await safeFetchJson('/api/ai/terminal/execute', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ command: cmd }),
       });
 
-      const data = await res.json();
       const outputText = data?.output || 'Command executed successfully.';
 
       setLogs((prev) =>

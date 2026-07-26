@@ -12,6 +12,7 @@ import {
   FileCode,
 } from 'lucide-react';
 import { UserRole, UserSession, SecurityAuditLog } from '../../types';
+import { safeFetchJson } from '../../utils/api';
 
 interface SecurityAuthModalProps {
   isOpen: boolean;
@@ -39,8 +40,7 @@ export const SecurityAuthModal: React.FC<SecurityAuthModalProps> = ({
 
   const fetchAuditLogs = async () => {
     try {
-      const res = await fetch('/api/security/audit');
-      const data = await res.json();
+      const data = await safeFetchJson('/api/security/audit');
       if (data?.success && data?.auditLogs) {
         setAuditLogs(data.auditLogs);
       }
@@ -52,13 +52,12 @@ export const SecurityAuthModal: React.FC<SecurityAuthModalProps> = ({
   const handleRoleChange = async () => {
     setIsLoggingIn(true);
     try {
-      const res = await fetch('/api/auth/login', {
+      const data = await safeFetchJson('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: emailInput, role: selectedRole }),
       });
 
-      const data = await res.json();
       if (data?.success && data?.user) {
         onUpdateSession(data.user);
         await fetchAuditLogs();

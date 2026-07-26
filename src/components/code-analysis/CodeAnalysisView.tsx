@@ -12,6 +12,7 @@ import {
   FileCode,
 } from 'lucide-react';
 import { CodeAnalysisResult } from '../../types';
+import { safeFetchJson } from '../../utils/api';
 
 export const CodeAnalysisView: React.FC = () => {
   const [language, setLanguage] = useState('typescript');
@@ -71,7 +72,7 @@ export function findDuplicates<T>(arr: T[]): T[] {
   const handleRunAnalysis = async () => {
     setIsAnalyzing(true);
     try {
-      const res = await fetch('/api/ai/code/analyze', {
+      const data = await safeFetchJson('/api/ai/code/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -80,7 +81,6 @@ export function findDuplicates<T>(arr: T[]): T[] {
         }),
       });
 
-      const data = await res.json();
       if (data?.success && data?.data) {
         setAnalysis(data.data);
       }

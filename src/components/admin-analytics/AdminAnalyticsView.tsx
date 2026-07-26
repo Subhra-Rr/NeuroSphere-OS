@@ -13,6 +13,7 @@ import {
   Lock,
 } from 'lucide-react';
 import { SystemHealthMetrics } from '../../types';
+import { safeFetchJson } from '../../utils/api';
 
 export const AdminAnalyticsView: React.FC = () => {
   const [metrics, setMetrics] = useState<SystemHealthMetrics>({
@@ -29,8 +30,7 @@ export const AdminAnalyticsView: React.FC = () => {
   const fetchMetrics = async () => {
     setIsLoading(true);
     try {
-      const res = await fetch('/api/admin/metrics');
-      const data = await res.json();
+      const data = await safeFetchJson('/api/admin/metrics');
       if (data?.success && data?.data) {
         setMetrics(data.data);
       }

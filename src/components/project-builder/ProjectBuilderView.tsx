@@ -13,6 +13,7 @@ import {
   Copy,
 } from 'lucide-react';
 import { ProjectArchitectureBlueprint } from '../../types';
+import { safeFetchJson } from '../../utils/api';
 
 export const ProjectBuilderView: React.FC = () => {
   const [projectPrompt, setProjectPrompt] = useState('Build an AI Autonomous Weather & Sensor Analytics Dashboard');
@@ -78,13 +79,12 @@ export const ProjectBuilderView: React.FC = () => {
     setIsBuilding(true);
 
     try {
-      const res = await fetch('/api/ai/project-builder/generate', {
+      const data = await safeFetchJson('/api/ai/project-builder/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt: projectPrompt }),
       });
 
-      const data = await res.json();
       if (data?.success && data?.data) {
         setBlueprint(data.data);
       }

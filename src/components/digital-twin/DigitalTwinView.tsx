@@ -14,6 +14,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { DigitalTwinState } from '../../types';
+import { safeFetchJson } from '../../utils/api';
 
 interface DigitalTwinViewProps {
   twinState: DigitalTwinState;
@@ -35,7 +36,7 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
     setAnalysisNote(null);
 
     try {
-      const res = await fetch('/api/ai/digital-twin/analyze', {
+      const data = await safeFetchJson('/api/ai/digital-twin/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -47,7 +48,6 @@ export const DigitalTwinView: React.FC<DigitalTwinViewProps> = ({
         }),
       });
 
-      const data = await res.json();
       if (data?.success && data?.data) {
         onUpdateTwinState({
           ...twinState,

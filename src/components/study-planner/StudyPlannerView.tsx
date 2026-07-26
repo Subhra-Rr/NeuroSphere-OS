@@ -13,6 +13,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { StudyScheduleItem, HabitTrackerItem } from '../../types';
+import { safeFetchJson } from '../../utils/api';
 
 export const StudyPlannerView: React.FC = () => {
   const [availableHours, setAvailableHours] = useState(4);
@@ -110,7 +111,7 @@ export const StudyPlannerView: React.FC = () => {
   const handleGeneratePlanner = async () => {
     setIsGenerating(true);
     try {
-      const res = await fetch('/api/ai/planner/generate', {
+      const data = await safeFetchJson('/api/ai/planner/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -120,7 +121,6 @@ export const StudyPlannerView: React.FC = () => {
         }),
       });
 
-      const data = await res.json();
       if (data?.success && data?.data) {
         if (data.data.schedule) setSchedule(data.data.schedule);
         if (data.data.habits) setHabits(data.data.habits);

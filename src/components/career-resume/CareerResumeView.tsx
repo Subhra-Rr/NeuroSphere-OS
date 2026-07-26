@@ -12,6 +12,7 @@ import {
   Check,
 } from 'lucide-react';
 import { ResumeAnalysisResult } from '../../types';
+import { safeFetchJson } from '../../utils/api';
 
 export const CareerResumeView: React.FC = () => {
   const [targetRole, setTargetRole] = useState('Senior AI Systems Architect');
@@ -48,7 +49,7 @@ Built scalable web applications, integrated Gemini AI SDK, optimized state manag
   const handleScanResume = async () => {
     setIsScanning(true);
     try {
-      const res = await fetch('/api/ai/career/analyze-resume', {
+      const data = await safeFetchJson('/api/ai/career/analyze-resume', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -57,7 +58,6 @@ Built scalable web applications, integrated Gemini AI SDK, optimized state manag
         }),
       });
 
-      const data = await res.json();
       if (data?.success && data?.data) {
         setAnalysis(data.data);
       }

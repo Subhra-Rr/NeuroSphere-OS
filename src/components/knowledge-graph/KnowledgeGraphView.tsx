@@ -15,6 +15,7 @@ import {
   Compass,
 } from 'lucide-react';
 import { KnowledgeNode } from '../../types';
+import { safeFetchJson } from '../../utils/api';
 
 interface KnowledgeGraphViewProps {
   nodes: KnowledgeNode[];
@@ -45,7 +46,7 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
 
     setIsExpanding(true);
     try {
-      const res = await fetch('/api/ai/knowledge-graph/expand', {
+      const data = await safeFetchJson('/api/ai/knowledge-graph/expand', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -54,7 +55,6 @@ export const KnowledgeGraphView: React.FC<KnowledgeGraphViewProps> = ({
         }),
       });
 
-      const data = await res.json();
       if (data?.success && data?.data?.nodes) {
         onAddNodes(data.data.nodes);
         if (data.data.nodes.length > 0) {

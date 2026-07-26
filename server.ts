@@ -1032,6 +1032,19 @@ app.get('/api/admin/metrics', (req: Request, res: Response) => {
 
 
 // -------------------------------------------------------------
+// Catch-all 404 & Error Handler for /api/* requests (Ensures JSON response)
+// -------------------------------------------------------------
+app.all('/api/*', (req: Request, res: Response) => {
+  res.status(404).json({ success: false, error: `API route ${req.originalUrl} not found` });
+});
+
+app.use((err: any, req: Request, res: Response, next: any) => {
+  console.error('[SERVER ERROR]', err);
+  if (res.headersSent) return next(err);
+  res.status(500).json({ success: false, error: err?.message || 'Internal Server Error' });
+});
+
+// -------------------------------------------------------------
 // Express Vite Middleware Setup & Static Server
 // -------------------------------------------------------------
 async function startServer() {

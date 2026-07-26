@@ -11,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { CoursePredictor } from '../../types';
+import { safeFetchJson } from '../../utils/api';
 
 export const SemesterPredictorView: React.FC = () => {
   const [courses, setCourses] = useState<CoursePredictor[]>([
@@ -64,13 +65,12 @@ export const SemesterPredictorView: React.FC = () => {
   const handlePredictGpa = async () => {
     setIsPredicting(true);
     try {
-      const res = await fetch('/api/ai/semester/predict', {
+      const data = await safeFetchJson('/api/ai/semester/predict', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ courses }),
       });
 
-      const data = await res.json();
       if (data?.success && data?.data) {
         setPredictedGpa(data.data.predictedGpa ?? 3.88);
         setOverallStressLevel(data.data.overallStressLevel || 'MODERATE (OPTIMAL FOCUS ZONE)');

@@ -14,6 +14,7 @@ import {
   Clock,
 } from 'lucide-react';
 import { InterviewQuestion, InterviewEvaluation } from '../../types';
+import { safeFetchJson } from '../../utils/api';
 
 export const InterviewCoachView: React.FC = () => {
   const [role, setRole] = useState('Full Stack AI Architect');
@@ -47,13 +48,12 @@ export const InterviewCoachView: React.FC = () => {
     setUserAnswer('');
 
     try {
-      const res = await fetch('/api/ai/interview/generate-question', {
+      const data = await safeFetchJson('/api/ai/interview/generate-question', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ role, topic, difficulty }),
       });
 
-      const data = await res.json();
       if (data?.success && data?.data) {
         setCurrentQuestion(data.data);
       }
@@ -69,7 +69,7 @@ export const InterviewCoachView: React.FC = () => {
     setIsEvaluating(true);
 
     try {
-      const res = await fetch('/api/ai/interview/evaluate', {
+      const data = await safeFetchJson('/api/ai/interview/evaluate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -79,7 +79,6 @@ export const InterviewCoachView: React.FC = () => {
         }),
       });
 
-      const data = await res.json();
       if (data?.success && data?.data) {
         setEvaluation(data.data);
       }

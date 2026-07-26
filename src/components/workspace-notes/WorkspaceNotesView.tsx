@@ -13,6 +13,7 @@ import {
   Database,
 } from 'lucide-react';
 import { StudentNote, StudentAssignment, RagSearchResult } from '../../types';
+import { safeFetchJson } from '../../utils/api';
 
 export const WorkspaceNotesView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'notes' | 'assignments' | 'rag'>('notes');
@@ -108,13 +109,12 @@ When Memtable reaches size threshold (e.g. 64MB), it freezes into immutable Memt
     setIsRagSearching(true);
 
     try {
-      const res = await fetch('/api/ai/rag/search', {
+      const data = await safeFetchJson('/api/ai/rag/search', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query: ragQuery }),
       });
 
-      const data = await res.json();
       if (data?.success && data?.data?.results) {
         setRagResults(data.data.results);
       }
