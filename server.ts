@@ -1014,7 +1014,66 @@ app.post('/api/ai/project-builder/generate', async (req: Request, res: Response)
 });
 
 // -------------------------------------------------------------
-// 14. Admin Portal & System Health Metrics
+// 14. AI System Architecture Studio Audit
+// -------------------------------------------------------------
+app.post('/api/ai/architecture/analyze', async (req: Request, res: Response) => {
+  try {
+    const { nodes, edges } = req.body || {};
+    const nodeNames = Array.isArray(nodes) ? nodes.map((n: any) => n.name).join(', ') : 'Standard System Topology';
+
+    const aiClient = getGeminiClient();
+    if (aiClient) {
+      const prompt = `Analyze this system architecture topology and return JSON:
+Nodes: ${nodeNames}
+Return JSON strictly with format:
+{
+  "overallHealthScore": 92,
+  "totalMonthlyCostUsd": 540,
+  "estimatedMaxRps": 2400,
+  "avgLatencyMs": 35,
+  "singlePointsOfFailure": ["Cloud SQL Primary Database single instance"],
+  "bottlenecks": ["Express Node.js Server high CPU on unindexed queries"],
+  "aiRecommendations": [
+    "Provision a PostgreSQL Read Replica to handle read queries",
+    "Enable response caching at API Gateway level",
+    "Enforce rate limiting on AI inference proxy routes"
+  ]
+}`;
+      const response = await aiClient.models.generateContent({
+        model: 'gemini-2.5-flash',
+        contents: prompt,
+        config: { responseMimeType: 'application/json' },
+      });
+
+      const parsed = JSON.parse(response.text || '{}');
+      return res.json({ success: true, data: parsed });
+    }
+
+    // Fallback response
+    const totalCost = Array.isArray(nodes) ? nodes.reduce((acc: number, n: any) => acc + (n.monthlyCostUsd || 50), 0) : 580;
+    res.json({
+      success: true,
+      data: {
+        overallHealthScore: 91,
+        totalMonthlyCostUsd: totalCost,
+        estimatedMaxRps: 2800,
+        avgLatencyMs: 32,
+        singlePointsOfFailure: ['Primary Database Single Node (Recommend Read Replicas)'],
+        bottlenecks: ['Inference API queue length under burst load'],
+        aiRecommendations: [
+          'Deploy Redis L2 memory caching layer for zero-latency lookups.',
+          'Implement horizontal pod autoscaling (HPA) for Express backend.',
+          'Use gRPC for inter-microservice internal communications.',
+        ],
+      },
+    });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error?.message || 'Architecture audit failed' });
+  }
+});
+
+// -------------------------------------------------------------
+// 15. Admin Portal & System Health Metrics
 // -------------------------------------------------------------
 app.get('/api/admin/metrics', (req: Request, res: Response) => {
   res.json({

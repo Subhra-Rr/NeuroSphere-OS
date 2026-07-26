@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Header } from './components/common/Header';
 import { Navigation } from './components/common/Navigation';
 import { CommandPalette } from './components/common/CommandPalette';
+import { CyberLoginScreen } from './components/auth/CyberLoginScreen';
 import { DigitalTwinView } from './components/digital-twin/DigitalTwinView';
 import { KnowledgeGraphView } from './components/knowledge-graph/KnowledgeGraphView';
 import { MemoryEngineView } from './components/memory-engine/MemoryEngineView';
@@ -19,27 +20,51 @@ import { ResearchLabView } from './components/research-lab/ResearchLabView';
 import { OpenSourcePortfolioView } from './components/open-source-portfolio/OpenSourcePortfolioView';
 import { TeamCampusView } from './components/team-campus/TeamCampusView';
 import { AdminAnalyticsView } from './components/admin-analytics/AdminAnalyticsView';
+import { ArchitectureStudioView } from './components/architecture-studio/ArchitectureStudioView';
+import { FocusEngineView } from './components/focus-engine/FocusEngineView';
 import { PersonalAssistantDrawer } from './components/assistant/PersonalAssistantDrawer';
 import { SecurityAuthModal } from './components/security-auth/SecurityAuthModal';
 import { DigitalTwinState, KnowledgeNode, Flashcard, UserSession } from './types';
 
 export default function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
+    return Boolean(localStorage.getItem('neurosphere_session'));
+  });
+
   const [activeTab, setActiveTab] = useState<string>('twin');
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
   const [isSecurityModalOpen, setIsSecurityModalOpen] = useState<boolean>(false);
   const [isAssistantOpen, setIsAssistantOpen] = useState<boolean>(true);
   const [selectedBlueprintId, setSelectedBlueprintId] = useState<string>('01');
 
-
   // User Session & Security RBAC State
-  const [userSession, setUserSession] = useState<UserSession>({
-    id: 'usr-101',
-    name: 'ALEX RIVERA',
-    email: 'alex.rivera@neurosphere.edu',
-    role: 'Student',
-    token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.nsos_active',
-    permissions: ['read', 'write', 'execute'],
+  const [userSession, setUserSession] = useState<UserSession>(() => {
+    const saved = localStorage.getItem('neurosphere_session');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch {}
+    }
+    return {
+      id: 'usr-101',
+      name: 'ALEX RIVERA',
+      email: 'alex.rivera@neurosphere.edu',
+      role: 'Student',
+      token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.nsos_active',
+      permissions: ['read', 'write', 'execute'],
+    };
   });
+
+  const handleLoginSuccess = (session: UserSession) => {
+    setUserSession(session);
+    setIsAuthenticated(true);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('neurosphere_session');
+    setIsAuthenticated(false);
+  };
+
 
   // Digital Learning Twin State
   const [twinState, setTwinState] = useState<DigitalTwinState>({
@@ -148,6 +173,10 @@ export default function App() {
     );
   };
 
+  if (!isAuthenticated) {
+    return <CyberLoginScreen onLoginSuccess={handleLoginSuccess} />;
+  }
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-cyan-500/30 selection:text-cyan-200">
       {/* Operating System Header */}
@@ -155,12 +184,18 @@ export default function App() {
         onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
         onOpenTerminal={() => setActiveTab('terminal')}
         onOpenSecurityModal={() => setIsSecurityModalOpen(true)}
+        onLogout={handleLogout}
+        userName={userSession.name}
         activeRole={userSession.role}
         activeModule={
           activeTab === 'twin'
             ? 'Digital Learning Twin'
             : activeTab === 'planner'
             ? 'AI Study Planner & Revision'
+            : activeTab === 'focus'
+            ? 'Focus Engine & Binaural Synth'
+            : activeTab === 'architecture'
+            ? 'AI System Architect Studio'
             : activeTab === 'project'
             ? 'AI Project Builder & Architecture'
             : activeTab === 'graph'
@@ -207,6 +242,20 @@ export default function App() {
         )}
 
         {activeTab === 'planner' && <StudyPlannerView />}
+
+        {activeTab === 'focus' && (
+          <FocusEngineView
+            onSessionComplete={(mins) => {
+              setTwinState((prev) => ({
+                ...prev,
+                cognitiveFatigue: Math.max(0, prev.cognitiveFatigue - 10),
+                knowledgeDepthScore: prev.knowledgeDepthScore + 15,
+              }));
+            }}
+          />
+        )}
+
+        {activeTab === 'architecture' && <ArchitectureStudioView />}
 
         {activeTab === 'project' && <ProjectBuilderView />}
 

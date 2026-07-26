@@ -314,3 +314,50 @@ export interface SystemHealthMetrics {
   databaseStatus: 'Healthy' | 'Degraded' | 'Offline';
 }
 
+// System Architecture Studio & Canvas
+export type SystemNodeType = 'frontend' | 'backend' | 'database' | 'cache' | 'ai' | 'queue' | 'loadbalancer' | 'gateway';
+
+export interface SystemComponentNode {
+  id: string;
+  name: string;
+  type: SystemNodeType;
+  x: number;
+  y: number;
+  status: 'optimal' | 'warning' | 'critical';
+  latencyMs: number;
+  throughputRps: number;
+  monthlyCostUsd: number;
+  specs: string;
+}
+
+export interface SystemComponentEdge {
+  id: string;
+  sourceId: string;
+  targetId: string;
+  protocol: 'HTTPS' | 'gRPC' | 'WebSocket' | 'Kafka' | 'SQL' | 'Redis';
+  bandwidthMbps: number;
+}
+
+export interface SystemArchitectureAnalysis {
+  overallHealthScore: number;
+  totalMonthlyCostUsd: number;
+  estimatedMaxRps: number;
+  avgLatencyMs: number;
+  singlePointsOfFailure: string[];
+  bottlenecks: string[];
+  aiRecommendations: string[];
+}
+
+// Focus Engine & Binaural Synth
+export interface FocusSessionLog {
+  id: string;
+  timestamp: string;
+  durationMinutes: number;
+  focusType: 'Pomodoro 25m' | 'Deep Focus 50m' | 'Power Sprint 15m';
+  soundscapeUsed: string;
+  binauralFreqHz: number;
+  fatigueDelta: number;
+  productivityScore: number;
+}
+
+

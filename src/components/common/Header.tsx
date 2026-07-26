@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Cpu, Terminal, Sparkles, Activity, ShieldCheck, Zap, Search } from 'lucide-react';
+import { Cpu, Terminal, Sparkles, Activity, ShieldCheck, Zap, Search, LogOut, Lock } from 'lucide-react';
 import { safeFetchJson } from '../../utils/api';
 
 interface HeaderProps {
   onOpenCommandPalette: () => void;
   onOpenTerminal: () => void;
   onOpenSecurityModal: () => void;
+  onLogout?: () => void;
+  userName?: string;
   activeRole?: string;
   activeModule: string;
 }
@@ -14,6 +16,8 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenCommandPalette,
   onOpenTerminal,
   onOpenSecurityModal,
+  onLogout,
+  userName = 'Alex Rivera',
   activeRole = 'Student',
   activeModule,
 }) => {
@@ -58,11 +62,11 @@ export const Header: React.FC<HeaderProps> = ({
                 NEUROSPHERE<span className="text-cyan-400">.OS</span>
               </h1>
               <span className="text-[10px] uppercase tracking-widest px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-mono">
-                v4.2.0
+                v4.9.0
               </span>
             </div>
             <p className="text-xs text-slate-400 font-mono hidden sm:block">
-              Autonomous Academic Operating System &bull; <span className="text-purple-300 font-semibold">{activeModule}</span>
+              Autonomous Academic OS &bull; <span className="text-purple-300 font-semibold">{activeModule}</span>
             </p>
           </div>
         </div>
@@ -85,7 +89,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Live AI Status Pill */}
           <div className="hidden lg:flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-900/60 border border-slate-800 text-xs font-mono">
             <Sparkles className="w-3.5 h-3.5 text-purple-400" />
-            <span className="text-slate-400">Gemini 3.6:</span>
+            <span className="text-slate-400">Gemini 2.5:</span>
             <span className={aiReady ? 'text-emerald-400 font-semibold' : 'text-amber-400'}>
               {aiReady ? 'ACTIVE' : 'FALLBACK'}
             </span>
@@ -104,7 +108,7 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
           </div>
 
-          {/* Security & Role Manager Button */}
+          {/* User Profile / Role Button */}
           <button
             onClick={onOpenSecurityModal}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 text-xs text-slate-200 border border-slate-800 font-mono transition-all cursor-pointer"
@@ -123,8 +127,21 @@ export const Header: React.FC<HeaderProps> = ({
             <Terminal className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">ns-sh</span>
           </button>
+
+          {/* Lock OS / Logout Button */}
+          {onLogout && (
+            <button
+              onClick={onLogout}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-xs text-rose-300 border border-rose-500/30 font-mono transition-all cursor-pointer ml-1"
+              title="Lock OS Gate & Switch Persona"
+            >
+              <Lock className="w-3.5 h-3.5 text-rose-400" />
+              <span className="hidden md:inline">Lock OS</span>
+            </button>
+          )}
         </div>
       </div>
     </header>
   );
 };
+
