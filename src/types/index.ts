@@ -229,3 +229,88 @@ export interface GamificationState {
   currentStreak: number;
   badges: AchievementBadge[];
 }
+
+// AI Project Builder
+export interface ProjectRoadmapMilestone {
+  stepNumber: number;
+  phaseName: string;
+  deliverables: string[];
+  recommendedTechStack: string[];
+  estimatedDays: number;
+}
+
+export interface ProjectArchitectureBlueprint {
+  projectTitle: string;
+  description: string;
+  architectureType: string; // e.g. "Microservices / Serverless", "Full-Stack Vite + Express"
+  folderTree: string;
+  roadmap: ProjectRoadmapMilestone[];
+  securityConsiderations: string[];
+}
+
+// AI Research Lab & Knowledge Vault
+export interface ResearchPaper {
+  id: string;
+  title: string;
+  authors: string[];
+  venue: string;
+  year: number;
+  abstractSnippet: string;
+  tags: string[];
+  keyContributions: string[];
+  researchGapsIdentified: string[];
+}
+
+// Open Source Tracker & Portfolio Generator
+export interface GitHubRepository {
+  id: string;
+  name: string;
+  description: string;
+  starsCount: number;
+  forksCount: number;
+  pullRequestsOpen: number;
+  openIssues: number;
+  primaryLanguage: string;
+  lastCommitHash: string;
+  lastCommitMessage: string;
+}
+
+export interface GeneratedPortfolio {
+  title: string;
+  studentName: string;
+  headline: string;
+  summary: string;
+  featuredProjects: string[];
+  skillTags: string[];
+  pdfDownloadUrl?: string;
+}
+
+// Team Collaboration & Campus Intelligence
+export interface TeamKanbanTask {
+  id: string;
+  title: string;
+  assignee: string;
+  status: 'Backlog' | 'In Progress' | 'Peer Review' | 'Done';
+  priority: 'High' | 'Medium' | 'Low';
+}
+
+export interface CampusEvent {
+  id: string;
+  title: string;
+  category: 'Hackathon' | 'Guest Lecture' | 'Lab Workshop' | 'Career Fair';
+  date: string;
+  location: string;
+  organizer: string;
+  attendingCount: number;
+}
+
+// Admin Portal & System Metrics
+export interface SystemHealthMetrics {
+  cpuUsagePercentage: number;
+  memoryUsageMb: number;
+  activeJwtSessions: number;
+  geminiApiRequestsTotal: number;
+  vectorEmbeddingsStored: number;
+  databaseStatus: 'Healthy' | 'Degraded' | 'Offline';
+}
+

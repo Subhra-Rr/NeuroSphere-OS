@@ -14,6 +14,12 @@ import { AITerminalView } from './components/terminal/AITerminalView';
 import { StudyPlannerView } from './components/study-planner/StudyPlannerView';
 import { WorkspaceNotesView } from './components/workspace-notes/WorkspaceNotesView';
 import { PlacementRadarView } from './components/placement-radar/PlacementRadarView';
+import { ProjectBuilderView } from './components/project-builder/ProjectBuilderView';
+import { ResearchLabView } from './components/research-lab/ResearchLabView';
+import { OpenSourcePortfolioView } from './components/open-source-portfolio/OpenSourcePortfolioView';
+import { TeamCampusView } from './components/team-campus/TeamCampusView';
+import { AdminAnalyticsView } from './components/admin-analytics/AdminAnalyticsView';
+import { PersonalAssistantDrawer } from './components/assistant/PersonalAssistantDrawer';
 import { SecurityAuthModal } from './components/security-auth/SecurityAuthModal';
 import { DigitalTwinState, KnowledgeNode, Flashcard, UserSession } from './types';
 
@@ -21,7 +27,9 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<string>('twin');
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
   const [isSecurityModalOpen, setIsSecurityModalOpen] = useState<boolean>(false);
+  const [isAssistantOpen, setIsAssistantOpen] = useState<boolean>(true);
   const [selectedBlueprintId, setSelectedBlueprintId] = useState<string>('01');
+
 
   // User Session & Security RBAC State
   const [userSession, setUserSession] = useState<UserSession>({
@@ -153,24 +161,34 @@ export default function App() {
             ? 'Digital Learning Twin'
             : activeTab === 'planner'
             ? 'AI Study Planner & Revision'
+            : activeTab === 'project'
+            ? 'AI Project Builder & Architecture'
             : activeTab === 'graph'
-            ? 'Knowledge Graph'
+            ? 'Knowledge Graph Engine'
             : activeTab === 'memory'
-            ? 'Memory Engine'
+            ? 'Memory Engine & SRS'
+            : activeTab === 'research'
+            ? 'AI Research Lab & Vault'
+            : activeTab === 'portfolio'
+            ? 'GitHub Tracker & Portfolio'
+            : activeTab === 'campus'
+            ? 'Team & Campus Intelligence'
             : activeTab === 'workspace'
             ? 'Notes & RAG Search'
             : activeTab === 'placement'
             ? 'Placement & Skill Radar'
             : activeTab === 'career'
-            ? 'Career & Resume'
+            ? 'Career & Resume Intelligence'
             : activeTab === 'interview'
             ? 'AI Interview Coach'
             : activeTab === 'code'
-            ? 'Code & Refactor'
+            ? 'Code Mentor & Refactor'
             : activeTab === 'semester'
             ? 'Semester Predictor'
             : activeTab === 'blueprint'
             ? 'Blueprint Specifications'
+            : activeTab === 'admin'
+            ? 'Administrator Portal'
             : 'AI OS Cyber Terminal'
         }
       />
@@ -190,6 +208,8 @@ export default function App() {
 
         {activeTab === 'planner' && <StudyPlannerView />}
 
+        {activeTab === 'project' && <ProjectBuilderView />}
+
         {activeTab === 'graph' && (
           <KnowledgeGraphView
             nodes={nodes}
@@ -204,6 +224,12 @@ export default function App() {
             onUpdateFlashcard={handleUpdateFlashcard}
           />
         )}
+
+        {activeTab === 'research' && <ResearchLabView />}
+
+        {activeTab === 'portfolio' && <OpenSourcePortfolioView />}
+
+        {activeTab === 'campus' && <TeamCampusView />}
 
         {activeTab === 'workspace' && <WorkspaceNotesView />}
 
@@ -224,10 +250,19 @@ export default function App() {
         {activeTab === 'terminal' && (
           <AITerminalView onNavigateToTab={setActiveTab} />
         )}
+
+        {activeTab === 'admin' && <AdminAnalyticsView />}
       </main>
+
+      {/* Floating Personal AI Assistant Drawer */}
+      <PersonalAssistantDrawer
+        isOpen={isAssistantOpen}
+        onClose={() => setIsAssistantOpen(false)}
+      />
 
       {/* Command Palette Modal */}
       <CommandPalette
+
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}
         onSelectTab={setActiveTab}

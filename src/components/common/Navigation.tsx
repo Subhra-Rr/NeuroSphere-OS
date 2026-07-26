@@ -12,6 +12,11 @@ import {
   Calendar,
   BookOpen,
   Target,
+  FolderTree,
+  BookMarked,
+  GitBranch,
+  Users,
+  ShieldCheck,
 } from 'lucide-react';
 
 export interface NavTab {
@@ -19,23 +24,29 @@ export interface NavTab {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   badge?: string;
-  category: 'core' | 'ai' | 'docs';
+  category: 'core' | 'ai' | 'docs' | 'admin';
 }
 
 export const NAV_TABS: NavTab[] = [
-  { id: 'twin', label: 'Digital Twin', icon: Brain, badge: 'LIVE', category: 'core' },
-  { id: 'planner', label: 'Study Planner', icon: Calendar, badge: 'NEW', category: 'core' },
-  { id: 'graph', label: 'Knowledge Graph', icon: Network, category: 'core' },
-  { id: 'memory', label: 'Memory Engine', icon: Activity, badge: 'SRS', category: 'core' },
-  { id: 'workspace', label: 'Notes & RAG', icon: BookOpen, badge: 'RAG', category: 'ai' },
-  { id: 'placement', label: 'Placement & Radar', icon: Target, badge: 'NEW', category: 'ai' },
-  { id: 'career', label: 'Career & Resume', icon: Briefcase, category: 'ai' },
-  { id: 'interview', label: 'AI Interview Coach', icon: Mic, badge: 'AI', category: 'ai' },
-  { id: 'code', label: 'Code & Refactor', icon: Code2, category: 'ai' },
-  { id: 'semester', label: 'Semester Predictor', icon: GraduationCap, category: 'core' },
-  { id: 'blueprint', label: 'Blueprint Specs', icon: FileText, badge: '20 Docs', category: 'docs' },
-  { id: 'terminal', label: 'AI Terminal', icon: Terminal, category: 'docs' },
+  { id: 'twin', label: '1. Digital Twin', icon: Brain, badge: 'LIVE', category: 'core' },
+  { id: 'graph', label: '2. Knowledge Graph', icon: Network, category: 'core' },
+  { id: 'memory', label: '3. Memory Engine', icon: Activity, badge: 'SRS', category: 'core' },
+  { id: 'planner', label: '4. Study Planner', icon: Calendar, badge: 'AUTO', category: 'core' },
+  { id: 'project', label: '5. AI Project Builder', icon: FolderTree, badge: 'NEW', category: 'ai' },
+  { id: 'code', label: '6. Code Mentor', icon: Code2, category: 'ai' },
+  { id: 'interview', label: '7. Interview Coach', icon: Mic, badge: 'AI', category: 'ai' },
+  { id: 'career', label: '8. Resume & Career', icon: Briefcase, category: 'ai' },
+  { id: 'placement', label: '9. Placement & Radar', icon: Target, category: 'ai' },
+  { id: 'research', label: '10. Research Lab & Vault', icon: BookMarked, badge: 'PAPER', category: 'ai' },
+  { id: 'portfolio', label: '11. GitHub & Portfolio', icon: GitBranch, category: 'ai' },
+  { id: 'campus', label: '12. Team & Campus', icon: Users, badge: 'GROUP', category: 'core' },
+  { id: 'workspace', label: '13. Notes & RAG', icon: BookOpen, badge: 'RAG', category: 'ai' },
+  { id: 'semester', label: '14. Semester Predictor', icon: GraduationCap, category: 'core' },
+  { id: 'terminal', label: '15. AI Terminal', icon: Terminal, category: 'docs' },
+  { id: 'blueprint', label: '16. Blueprint Specs', icon: FileText, badge: '20 Docs', category: 'docs' },
+  { id: 'admin', label: '17. Admin Portal', icon: ShieldCheck, badge: 'RBAC', category: 'admin' },
 ];
+
 
 interface NavigationProps {
   activeTab: string;
