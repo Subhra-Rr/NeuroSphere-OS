@@ -82,7 +82,36 @@ export const CyberLoginScreen: React.FC<CyberLoginScreenProps> = ({ onLoginSucce
   // Google OAuth Popup Modal state
   const [isGoogleModalOpen, setIsGoogleModalOpen] = useState(false);
   const [googleCustomEmail, setGoogleCustomEmail] = useState('');
+  const [googleCustomName, setGoogleCustomName] = useState('');
   const [isVerifyingGoogleToken, setIsVerifyingGoogleToken] = useState(false);
+
+  const formatCleanNameFromEmail = (emailStr: string): string => {
+    if (!emailStr) return '';
+    const prefix = emailStr.split('@')[0];
+    if (!prefix) return '';
+
+    const words = prefix
+      .replace(/[0-9]/g, '')
+      .replace(/[\._\-]+/g, ' ')
+      .trim()
+      .split(/\s+/);
+
+    const clean = words
+      .filter((w) => w.length > 0)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .join(' ');
+
+    return clean || prefix;
+  };
+
+  const handleGoogleEmailChange = (val: string) => {
+    setGoogleCustomEmail(val);
+    // Auto-suggest name if name input is empty or matches previous auto-suggestion
+    const derived = formatCleanNameFromEmail(val);
+    if (!googleCustomName || googleCustomName === formatCleanNameFromEmail(googleCustomEmail)) {
+      setGoogleCustomName(derived);
+    }
+  };
 
   const handleGoogleSignInClick = () => {
     setIsGoogleModalOpen(true);
@@ -637,28 +666,51 @@ export const CyberLoginScreen: React.FC<CyberLoginScreenProps> = ({ onLoginSucce
               </button>
 
               {/* Custom Google Account Option Form */}
-              <div className="pt-2 border-t border-slate-100 space-y-2">
-                <label className="text-xs text-slate-600 font-medium block">Or enter another Google account email:</label>
-                <div className="flex gap-2">
-                  <input
-                    type="email"
-                    value={googleCustomEmail}
-                    onChange={(e) => setGoogleCustomEmail(e.target.value)}
-                    placeholder="your.email@gmail.com"
-                    className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-blue-500 focus:bg-white"
-                  />
-                  <button
-                    type="button"
-                    disabled={!googleCustomEmail || isVerifyingGoogleToken}
-                    onClick={() => {
-                      const name = googleCustomEmail.split('@')[0].replace('.', ' ');
-                      handleConfirmGoogleUser(name, googleCustomEmail);
-                    }}
-                    className="px-3 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold text-xs rounded-xl transition-colors"
-                  >
-                    Continue
-                  </button>
+              <div className="pt-3 border-t border-slate-100 space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs text-slate-700 font-semibold block">Or sign in with another Google account:</label>
+                  <span className="text-[10px] text-slate-400">Specify Display Name & Email</span>
                 </div>
+
+                <div className="space-y-2">
+                  <div>
+                    <label className="text-[11px] font-medium text-slate-500 block mb-1">Full Name / Display Name:</label>
+                    <input
+                      type="text"
+                      value={googleCustomName}
+                      onChange={(e) => setGoogleCustomName(e.target.value)}
+                      placeholder="e.g. Subhradeet Sabat"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-blue-500 focus:bg-white font-medium"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[11px] font-medium text-slate-500 block mb-1">Google Email ID:</label>
+                    <input
+                      type="email"
+                      value={googleCustomEmail}
+                      onChange={(e) => handleGoogleEmailChange(e.target.value)}
+                      placeholder="your.email@gmail.com"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-blue-500 focus:bg-white font-mono"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={!googleCustomEmail || isVerifyingGoogleToken}
+                  onClick={() => {
+                    const finalName =
+                      googleCustomName.trim() ||
+                      formatCleanNameFromEmail(googleCustomEmail) ||
+                      'Google User';
+                    handleConfirmGoogleUser(finalName, googleCustomEmail.trim());
+                  }}
+                  className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold text-xs rounded-xl transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>Sign In as {googleCustomName.trim() || 'Google User'}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
 

@@ -28,15 +28,19 @@ export const SecurityAuthModal: React.FC<SecurityAuthModalProps> = ({
   onUpdateSession,
 }) => {
   const [selectedRole, setSelectedRole] = useState<UserRole>(currentSession.role);
+  const [nameInput, setNameInput] = useState(currentSession.name);
   const [emailInput, setEmailInput] = useState(currentSession.email);
   const [auditLogs, setAuditLogs] = useState<SecurityAuditLog[]>([]);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   useEffect(() => {
     if (isOpen) {
+      setNameInput(currentSession.name);
+      setEmailInput(currentSession.email);
+      setSelectedRole(currentSession.role);
       fetchAuditLogs();
     }
-  }, [isOpen]);
+  }, [isOpen, currentSession]);
 
   const fetchAuditLogs = async () => {
     try {
@@ -52,16 +56,17 @@ export const SecurityAuthModal: React.FC<SecurityAuthModalProps> = ({
   const handleRoleChange = async () => {
     setIsLoggingIn(true);
     try {
-      const data = await safeFetchJson('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: emailInput, role: selectedRole }),
-      });
+      const updatedUser: UserSession = {
+        ...currentSession,
+        name: nameInput.trim() || currentSession.name,
+        email: emailInput.trim() || currentSession.email,
+        role: selectedRole,
+      };
 
-      if (data?.success && data?.user) {
-        onUpdateSession(data.user);
-        await fetchAuditLogs();
-      }
+      localStorage.setItem('neurosphere_session', JSON.stringify(updatedUser));
+      onUpdateSession(updatedUser);
+      await fetchAuditLogs();
+      onClose();
     } catch (err) {
       console.error(err);
     } finally {
@@ -124,20 +129,37 @@ export const SecurityAuthModal: React.FC<SecurityAuthModalProps> = ({
             ))}
           </div>
 
-          <div className="flex items-center gap-2 pt-2">
-            <input
-              type="email"
-              value={emailInput}
-              onChange={(e) => setEmailInput(e.target.value)}
-              placeholder="User Email ID..."
-              className="flex-1 p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 font-mono focus:outline-none focus:border-cyan-500/50"
-            />
+          <div className="space-y-3 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label className="text-[10px] text-slate-400 font-mono block mb-1">User Full Name:</label>
+                <input
+                  type="text"
+                  value={nameInput}
+                  onChange={(e) => setNameInput(e.target.value)}
+                  placeholder="Full Name..."
+                  className="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 font-sans font-semibold focus:outline-none focus:border-cyan-500/50"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] text-slate-400 font-mono block mb-1">User Email ID:</label>
+                <input
+                  type="email"
+                  value={emailInput}
+                  onChange={(e) => setEmailInput(e.target.value)}
+                  placeholder="User Email ID..."
+                  className="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 font-mono focus:outline-none focus:border-cyan-500/50"
+                />
+              </div>
+            </div>
+
             <button
               onClick={handleRoleChange}
               disabled={isLoggingIn}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-slate-950 font-bold transition-all cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 hover:from-cyan-400 hover:to-purple-500 text-slate-950 font-bold transition-all cursor-pointer disabled:opacity-50"
             >
-              {isLoggingIn ? 'Authenticating...' : 'Sign JWT & Apply Role'}
+              {isLoggingIn ? 'Authenticating...' : 'Sign JWT & Apply Profile / Role'}
             </button>
           </div>
         </div>
