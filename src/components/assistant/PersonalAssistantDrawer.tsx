@@ -13,17 +13,19 @@ import {
 interface PersonalAssistantDrawerProps {
   isOpen: boolean;
   onClose: () => void;
+  userName?: string;
 }
 
 export const PersonalAssistantDrawer: React.FC<PersonalAssistantDrawerProps> = ({
   isOpen,
   onClose,
+  userName = 'User',
 }) => {
-  const [messages, setMessages] = useState([
+  const [messages, setMessages] = useState(() => [
     {
       id: 'a-1',
       sender: 'NeuroSphere AI Companion',
-      text: 'Hello Alex! I noticed you haven’t revised DBMS LSM-Tree compaction in 12 days. Would you like me to schedule a 20-minute Spaced Repetition SRS session?',
+      text: `Hello ${userName}! I noticed you haven’t revised DBMS LSM-Tree compaction in 12 days. Would you like me to schedule a 20-minute Spaced Repetition SRS session?`,
       type: 'ai',
       time: 'Just now',
     },

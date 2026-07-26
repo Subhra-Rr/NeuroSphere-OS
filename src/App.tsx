@@ -320,6 +320,7 @@ export default function App() {
       <PersonalAssistantDrawer
         isOpen={isAssistantOpen}
         onClose={() => setIsAssistantOpen(false)}
+        userName={userSession.name}
       />
 
       {/* Command Palette Modal */}
