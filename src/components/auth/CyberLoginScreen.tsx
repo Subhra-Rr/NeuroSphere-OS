@@ -34,8 +34,8 @@ const DEMO_PRESETS: {
 }[] = [
   {
     role: 'Student',
-    name: 'Alex Rivera',
-    email: 'alex.rivera@neurosphere.edu',
+    name: 'S. D. Sabat',
+    email: 'sdsabat2006@gmail.com',
     badge: 'Senior Candidate - CS & AI',
     avatarBg: 'bg-indigo-600',
     permissions: ['read', 'write', 'execute', 'ai_planner'],

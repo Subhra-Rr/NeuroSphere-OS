@@ -17,7 +17,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenTerminal,
   onOpenSecurityModal,
   onLogout,
-  userName = 'Alex Rivera',
+  userName = 'S. D. Sabat',
   activeRole = 'Student',
   activeModule,
 }) => {

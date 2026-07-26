@@ -19,7 +19,7 @@ interface OpenSourcePortfolioViewProps {
 }
 
 export const OpenSourcePortfolioView: React.FC<OpenSourcePortfolioViewProps> = ({
-  studentName = 'Alex Rivera',
+  studentName = 'S. D. Sabat',
 }) => {
   const [activeTab, setActiveTab] = useState<'tracker' | 'portfolio' | 'analytics'>('tracker');
 
