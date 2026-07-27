@@ -380,4 +380,18 @@ export interface FocusSessionLog {
   productivityScore: number;
 }
 
+// Notification Center Alerts
+export interface AppNotification {
+  id: string;
+  title: string;
+  message: string;
+  category: 'Deadline' | 'Revision' | 'System' | 'Campus' | 'Achievement';
+  priority: 'Critical' | 'High' | 'Normal' | 'Info';
+  timestamp: string;
+  isRead: boolean;
+  actionTabId?: string;
+  actionLabel?: string;
+}
+
+
 

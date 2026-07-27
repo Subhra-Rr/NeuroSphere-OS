@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Cpu, Terminal, Sparkles, Activity, ShieldCheck, Zap, Search, LogOut, Lock } from 'lucide-react';
+import { Cpu, Terminal, Sparkles, Activity, ShieldCheck, Zap, Search, LogOut, Lock, Bell } from 'lucide-react';
 import { safeFetchJson } from '../../utils/api';
 
 interface HeaderProps {
@@ -7,6 +7,8 @@ interface HeaderProps {
   onOpenTerminal: () => void;
   onOpenSecurityModal: () => void;
   onOpenProfileModal?: () => void;
+  onOpenNotifications?: () => void;
+  unreadNotificationsCount?: number;
   onLogout?: () => void;
   userName?: string;
   activeRole?: string;
@@ -18,11 +20,14 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenTerminal,
   onOpenSecurityModal,
   onOpenProfileModal,
+  onOpenNotifications,
+  unreadNotificationsCount = 0,
   onLogout,
   userName = 'S. D. Sabat',
   activeRole = 'Student',
   activeModule,
 }) => {
+
   const [latency, setLatency] = useState<number>(18);
   const [memoryUsage, setMemoryUsage] = useState<number>(42);
   const [aiReady, setAiReady] = useState<boolean>(true);
@@ -110,7 +115,24 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
           </div>
 
+          {/* Notification Center Trigger */}
+          {onOpenNotifications && (
+            <button
+              onClick={onOpenNotifications}
+              className="relative p-2 rounded-lg bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-800 transition-all cursor-pointer font-mono flex items-center justify-center"
+              title="Central Notification Hub"
+            >
+              <Bell className="w-4 h-4 text-cyan-400" />
+              {unreadNotificationsCount > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-4 min-w-4 px-1 items-center justify-center rounded-full bg-rose-500 text-slate-950 text-[9px] font-mono font-extrabold shadow-sm animate-pulse">
+                  {unreadNotificationsCount}
+                </span>
+              )}
+            </button>
+          )}
+
           {/* User Profile / Role Button */}
+
           <button
             onClick={onOpenProfileModal || onOpenSecurityModal}
             className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 text-xs text-slate-200 border border-slate-800 font-mono transition-all cursor-pointer"

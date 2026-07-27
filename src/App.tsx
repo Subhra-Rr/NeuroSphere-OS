@@ -30,7 +30,8 @@ import { ArchitectureStudioView } from './components/architecture-studio/Archite
 import { FocusEngineView } from './components/focus-engine/FocusEngineView';
 import { PersonalAssistantDrawer } from './components/assistant/PersonalAssistantDrawer';
 import { SecurityAuthModal } from './components/security-auth/SecurityAuthModal';
-import { DigitalTwinState, KnowledgeNode, Flashcard, UserSession } from './types';
+import { NotificationCenter, INITIAL_NOTIFICATIONS } from './components/common/NotificationCenter';
+import { DigitalTwinState, KnowledgeNode, Flashcard, UserSession, AppNotification } from './types';
 import { loadUserSession, clearUserSession, saveUserSession } from './utils/sessionStorage';
 
 export default function App() {
@@ -42,9 +43,52 @@ export default function App() {
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
   const [isSecurityModalOpen, setIsSecurityModalOpen] = useState<boolean>(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState<boolean>(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState<boolean>(false);
   const [showGreeting, setShowGreeting] = useState<boolean>(true);
   const [isAssistantOpen, setIsAssistantOpen] = useState<boolean>(true);
   const [selectedBlueprintId, setSelectedBlueprintId] = useState<string>('01');
+
+  // Notifications State
+  const [notifications, setNotifications] = useState<AppNotification[]>(() => {
+    const saved = localStorage.getItem('neurosphere_notifications');
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch {}
+    }
+    return INITIAL_NOTIFICATIONS;
+  });
+
+  useEffect(() => {
+    localStorage.setItem('neurosphere_notifications', JSON.stringify(notifications));
+  }, [notifications]);
+
+  const handleMarkAsRead = (id: string) => {
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === id ? { ...n, isRead: true } : n))
+    );
+  };
+
+  const handleMarkAllAsRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+  };
+
+  const handleDeleteNotification = (id: string) => {
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+  };
+
+  const handleAddNotification = (
+    notif: Omit<AppNotification, 'id' | 'timestamp' | 'isRead'>
+  ) => {
+    const newNotif: AppNotification = {
+      ...notif,
+      id: `notif-${Date.now()}`,
+      timestamp: 'Just now',
+      isRead: false,
+    };
+    setNotifications((prev) => [newNotif, ...prev]);
+  };
+
 
   // User Session & Encrypted Persistence State
   const [userSession, setUserSession] = useState<UserSession>(() => {
@@ -195,9 +239,12 @@ export default function App() {
         onOpenTerminal={() => setActiveTab('terminal')}
         onOpenSecurityModal={() => setIsSecurityModalOpen(true)}
         onOpenProfileModal={() => setIsProfileModalOpen(true)}
+        onOpenNotifications={() => setIsNotificationsOpen(true)}
+        unreadNotificationsCount={notifications.filter((n) => !n.isRead).length}
         onLogout={handleLogout}
         userName={userSession.name}
         activeRole={userSession.role}
+
         activeModule={
           activeTab === 'twin'
             ? 'Digital Learning Twin'
@@ -370,6 +417,19 @@ export default function App() {
           setUserSession(updatedSession);
         }}
       />
+
+      {/* Central Notification Hub Drawer */}
+      <NotificationCenter
+        isOpen={isNotificationsOpen}
+        onClose={() => setIsNotificationsOpen(false)}
+        notifications={notifications}
+        onMarkAsRead={handleMarkAsRead}
+        onMarkAllAsRead={handleMarkAllAsRead}
+        onDeleteNotification={handleDeleteNotification}
+        onAddNotification={handleAddNotification}
+        onNavigateToTab={setActiveTab}
+      />
+
 
       {/* Footer OS Status Bar */}
       <footer className="border-t border-slate-800/80 bg-slate-950/80 backdrop-blur-md px-4 py-3 text-[11px] font-mono text-slate-500">
