@@ -6,6 +6,7 @@ interface HeaderProps {
   onOpenCommandPalette: () => void;
   onOpenTerminal: () => void;
   onOpenSecurityModal: () => void;
+  onOpenProfileModal?: () => void;
   onLogout?: () => void;
   userName?: string;
   activeRole?: string;
@@ -16,6 +17,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenCommandPalette,
   onOpenTerminal,
   onOpenSecurityModal,
+  onOpenProfileModal,
   onLogout,
   userName = 'S. D. Sabat',
   activeRole = 'Student',
@@ -110,9 +112,9 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* User Profile / Role Button */}
           <button
-            onClick={onOpenSecurityModal}
+            onClick={onOpenProfileModal || onOpenSecurityModal}
             className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 text-xs text-slate-200 border border-slate-800 font-mono transition-all cursor-pointer"
-            title={`Logged in as ${userName} (${activeRole})`}
+            title={`Logged in as ${userName} (${activeRole}) - Click to edit Profile Settings`}
           >
             <div className="w-5 h-5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-bold flex items-center justify-center text-[10px] shrink-0">
               {userName ? userName.charAt(0).toUpperCase() : 'U'}

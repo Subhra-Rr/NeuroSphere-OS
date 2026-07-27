@@ -119,7 +119,25 @@ export interface BlueprintDoc {
 }
 
 // Authentication & Role-Based Access Control
-export type UserRole = 'Student' | 'TeachingAssistant' | 'Professor' | 'AIAgent';
+export type UserRole =
+  | 'Student'
+  | 'Faculty'
+  | 'Mentor'
+  | 'Recruiter'
+  | 'Administrator'
+  | 'Alumni'
+  | 'TeachingAssistant'
+  | 'Professor'
+  | 'AIAgent';
+
+export interface UserPreferences {
+  targetRole?: string;
+  primaryTechStack?: string[];
+  preferredMentor?: string;
+  dailyStudyHours?: number;
+  wellnessAlerts?: boolean;
+  themeStyle?: 'cyberpunk' | 'neon_slate' | 'minimal_light';
+}
 
 export interface UserSession {
   id: string;
@@ -128,6 +146,8 @@ export interface UserSession {
   role: UserRole;
   token: string;
   avatarUrl?: string;
+  givenName?: string;
+  preferences?: UserPreferences;
   permissions: string[];
 }
 

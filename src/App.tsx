@@ -3,7 +3,13 @@ import { Header } from './components/common/Header';
 import { Navigation } from './components/common/Navigation';
 import { CommandPalette } from './components/common/CommandPalette';
 import { CyberLoginScreen } from './components/auth/CyberLoginScreen';
+import { OSEntranceGreeting } from './components/common/OSEntranceGreeting';
+import { ProfileSettingsModal } from './components/profile/ProfileSettingsModal';
 import { DigitalTwinView } from './components/digital-twin/DigitalTwinView';
+import { AIAgentSuiteView } from './components/assistant/AIAgentSuiteView';
+import { ProjectMarketplaceView } from './components/marketplace/ProjectMarketplaceView';
+import { AIWhiteboardView } from './components/architecture-studio/AIWhiteboardView';
+import { PersonalCloudDriveView } from './components/workspace-notes/PersonalCloudDriveView';
 import { KnowledgeGraphView } from './components/knowledge-graph/KnowledgeGraphView';
 import { MemoryEngineView } from './components/memory-engine/MemoryEngineView';
 import { CareerResumeView } from './components/career-resume/CareerResumeView';
@@ -25,34 +31,24 @@ import { FocusEngineView } from './components/focus-engine/FocusEngineView';
 import { PersonalAssistantDrawer } from './components/assistant/PersonalAssistantDrawer';
 import { SecurityAuthModal } from './components/security-auth/SecurityAuthModal';
 import { DigitalTwinState, KnowledgeNode, Flashcard, UserSession } from './types';
+import { loadUserSession, clearUserSession, saveUserSession } from './utils/sessionStorage';
 
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    return Boolean(localStorage.getItem('neurosphere_session'));
+    return Boolean(localStorage.getItem('neurosphere_session_v2') || localStorage.getItem('neurosphere_session'));
   });
 
   const [activeTab, setActiveTab] = useState<string>('twin');
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState<boolean>(false);
   const [isSecurityModalOpen, setIsSecurityModalOpen] = useState<boolean>(false);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState<boolean>(false);
+  const [showGreeting, setShowGreeting] = useState<boolean>(true);
   const [isAssistantOpen, setIsAssistantOpen] = useState<boolean>(true);
   const [selectedBlueprintId, setSelectedBlueprintId] = useState<string>('01');
 
-  // User Session & Security RBAC State
+  // User Session & Encrypted Persistence State
   const [userSession, setUserSession] = useState<UserSession>(() => {
-    const saved = localStorage.getItem('neurosphere_session');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch {}
-    }
-    return {
-      id: 'usr-google-active',
-      name: 'S. D. Sabat',
-      email: 'sdsabat2006@gmail.com',
-      role: 'Student',
-      token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.google_oauth_verified',
-      permissions: ['read', 'write', 'execute', 'ai_planner'],
-    };
+    return loadUserSession();
   });
 
   // Digital Learning Twin State
@@ -90,10 +86,11 @@ export default function App() {
       studentName: session.name,
     }));
     setIsAuthenticated(true);
+    setShowGreeting(true);
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('neurosphere_session');
+    clearUserSession();
     setIsAuthenticated(false);
   };
 
@@ -197,6 +194,7 @@ export default function App() {
         onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
         onOpenTerminal={() => setActiveTab('terminal')}
         onOpenSecurityModal={() => setIsSecurityModalOpen(true)}
+        onOpenProfileModal={() => setIsProfileModalOpen(true)}
         onLogout={handleLogout}
         userName={userSession.name}
         activeRole={userSession.role}
@@ -246,6 +244,17 @@ export default function App() {
 
       {/* Main Content Workspace */}
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 md:p-8 space-y-6">
+        {/* Professional Welcome Entrance Animation */}
+        {showGreeting && (
+          <OSEntranceGreeting
+            userSession={userSession}
+            userName={userSession?.name}
+            userRole={userSession?.role}
+            onClose={() => setShowGreeting(false)}
+            onDismiss={() => setShowGreeting(false)}
+          />
+        )}
+
         {activeTab === 'twin' && (
           <DigitalTwinView
             twinState={twinState}
@@ -253,6 +262,14 @@ export default function App() {
             onNavigateToTab={setActiveTab}
           />
         )}
+
+        {activeTab === 'agents' && <AIAgentSuiteView userSession={userSession} />}
+
+        {activeTab === 'marketplace' && <ProjectMarketplaceView userSession={userSession} />}
+
+        {activeTab === 'whiteboard' && <AIWhiteboardView userSession={userSession} />}
+
+        {activeTab === 'cloud_drive' && <PersonalCloudDriveView userSession={userSession} />}
 
         {activeTab === 'planner' && <StudyPlannerView />}
 
@@ -341,6 +358,17 @@ export default function App() {
         onClose={() => setIsSecurityModalOpen(false)}
         currentSession={userSession}
         onUpdateSession={setUserSession}
+      />
+
+      {/* User Profile Settings Modal */}
+      <ProfileSettingsModal
+        isOpen={isProfileModalOpen}
+        onClose={() => setIsProfileModalOpen(false)}
+        userSession={userSession}
+        onUpdateSession={(updatedSession) => {
+          saveUserSession(updatedSession);
+          setUserSession(updatedSession);
+        }}
       />
 
       {/* Footer OS Status Bar */}

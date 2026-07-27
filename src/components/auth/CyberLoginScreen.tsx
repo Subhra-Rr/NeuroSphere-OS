@@ -18,6 +18,7 @@ import {
   KeyRound,
 } from 'lucide-react';
 import { UserRole, UserSession } from '../../types';
+import { saveUserSession, sanitizeDisplayName, formatCleanNameFromEmail } from '../../utils/sessionStorage';
 
 interface CyberLoginScreenProps {
   onLoginSuccess: (session: UserSession) => void;
@@ -39,25 +40,52 @@ const DEMO_PRESETS: {
     badge: 'Senior Candidate - CS & AI',
     avatarBg: 'bg-indigo-600',
     permissions: ['read', 'write', 'execute', 'ai_planner'],
-    description: 'Full access to Learning Twin, Knowledge Graph, SRS, & Project Builder.',
+    description: 'Full access to Digital Twin, Knowledge Graph, SRS, & Project Builder.',
   },
   {
-    role: 'TeachingAssistant',
-    name: 'Elena Rostova',
-    email: 'elena.rostova@neurosphere.edu',
-    badge: 'TA - Distributed Systems',
-    avatarBg: 'bg-emerald-600',
-    permissions: ['read', 'write', 'review', 'student_analytics'],
-    description: 'Access to student evaluation, code review, and syllabus predictor.',
-  },
-  {
-    role: 'Professor',
+    role: 'Faculty',
     name: 'Prof. Sarah Vance',
     email: 'sarah.vance@neurosphere.edu',
-    badge: 'Lab Director - Neural Systems',
+    badge: 'Faculty Chair - CS & Neural AI',
     avatarBg: 'bg-purple-600',
     permissions: ['read', 'write', 'admin', 'research_vault'],
-    description: 'Faculty privileges, research vault, campus intelligence, and grant models.',
+    description: 'Curriculum oversight, paper vault, research management & grade predictor.',
+  },
+  {
+    role: 'Mentor',
+    name: 'David K. Chen',
+    email: 'david.chen@techmentor.io',
+    badge: 'Principal Systems Architect',
+    avatarBg: 'bg-emerald-600',
+    permissions: ['read', 'write', 'review', 'student_analytics'],
+    description: 'Conduct code reviews, mock interviews, and career roadmap guidance.',
+  },
+  {
+    role: 'Recruiter',
+    name: 'Samantha Wright',
+    email: 'samantha.w@globaltalent.com',
+    badge: 'Lead Tech Recruiter',
+    avatarBg: 'bg-amber-600',
+    permissions: ['read', 'placement_radar', 'ats_scanner'],
+    description: 'Evaluate ATS resume matches, placement radar metrics & coding rank.',
+  },
+  {
+    role: 'Administrator',
+    name: 'System Admin',
+    email: 'admin@neurosphere.edu',
+    badge: 'SecOps & System Root',
+    avatarBg: 'bg-rose-600',
+    permissions: ['read', 'write', 'execute', 'admin_access', 'audit_logs'],
+    description: 'System diagnostics, RBAC security policy, JWT signing & audit logs.',
+  },
+  {
+    role: 'Alumni',
+    name: 'Marcus Brody',
+    email: 'marcus.brody@alumni.org',
+    badge: 'Alumni Network & Investor',
+    avatarBg: 'bg-cyan-600',
+    permissions: ['read', 'campus_network', 'project_marketplace'],
+    description: 'Campus project sponsorship, alumni referrals, and research grants.',
   },
 ];
 
@@ -122,19 +150,19 @@ export const CyberLoginScreen: React.FC<CyberLoginScreenProps> = ({ onLoginSucce
     setIsAuthenticating(true);
 
     setTimeout(() => {
+      const cleanName = sanitizeDisplayName(googleName, googleEmail);
       const session: UserSession = {
         id: `usr-google-${Math.floor(1000 + Math.random() * 9000)}`,
-        name: googleName,
+        name: cleanName,
         email: googleEmail,
         role: 'Student',
+        avatarUrl: avatarUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+        givenName: cleanName.split(' ')[0] || cleanName,
         token: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.google_oauth_verified`,
         permissions: ['read', 'write', 'execute', 'ai_planner', 'research_vault'],
       };
 
-      if (rememberMe) {
-        localStorage.setItem('neurosphere_session', JSON.stringify(session));
-      }
-
+      saveUserSession(session);
       setIsVerifyingGoogleToken(false);
       setIsGoogleModalOpen(false);
       onLoginSuccess(session);
@@ -167,19 +195,18 @@ export const CyberLoginScreen: React.FC<CyberLoginScreenProps> = ({ onLoginSucce
     setAuthError(null);
 
     setTimeout(() => {
+      const cleanName = sanitizeDisplayName(preset.name, preset.email);
       const session: UserSession = {
         id: `usr-${Math.floor(100 + Math.random() * 900)}`,
-        name: preset.name,
+        name: cleanName,
         email: preset.email,
         role: preset.role,
+        givenName: cleanName.split(' ')[0] || cleanName,
         token: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.${preset.role.toLowerCase()}_active`,
         permissions: preset.permissions,
       };
 
-      if (rememberMe) {
-        localStorage.setItem('neurosphere_session', JSON.stringify(session));
-      }
-
+      saveUserSession(session);
       onLoginSuccess(session);
     }, 600);
   };
@@ -195,25 +222,20 @@ export const CyberLoginScreen: React.FC<CyberLoginScreenProps> = ({ onLoginSucce
     setAuthError(null);
 
     setTimeout(() => {
-      const nameParts = email.split('@')[0].split(/[\._]/);
-      const nameFromEmail = nameParts
-        .map((p) => (p ? p.charAt(0).toUpperCase() + p.slice(1).toLowerCase() : ''))
-        .join(' ');
+      const cleanName = sanitizeDisplayName('', email);
       const session: UserSession = {
-        id: `usr-${Math.floor(100 + Math.random() * 900)}`,
-        name: nameFromEmail || 'Authenticated User',
-        email,
+        id: `usr-credential-${Math.floor(1000 + Math.random() * 9000)}`,
+        name: cleanName,
+        email: email,
         role: selectedRole,
-        token: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.custom_auth`,
-        permissions: ['read', 'write', 'execute'],
+        givenName: cleanName.split(' ')[0] || cleanName,
+        token: `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.user_verified`,
+        permissions: ['read', 'write', 'execute', 'ai_planner'],
       };
 
-      if (rememberMe) {
-        localStorage.setItem('neurosphere_session', JSON.stringify(session));
-      }
-
+      saveUserSession(session);
       onLoginSuccess(session);
-    }, 800);
+    }, 600);
   };
 
   const triggerBiometricScan = () => {
