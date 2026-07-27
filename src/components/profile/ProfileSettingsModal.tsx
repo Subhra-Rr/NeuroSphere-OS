@@ -17,6 +17,9 @@ import {
   Briefcase,
   Award,
   BookOpen,
+  Upload,
+  FolderPlus,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { UserSession, UserRole, UserPreferences } from '../../types';
 import { saveUserSession, sanitizeDisplayName } from '../../utils/sessionStorage';
@@ -85,6 +88,34 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
   );
 
   const [isSaved, setIsSaved] = useState(false);
+  const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+
+  const handleSystemFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      setUploadError('Please select a valid image file (PNG, JPG, WEBP, GIF, SVG)');
+      return;
+    }
+
+    if (file.size > 12 * 1024 * 1024) {
+      setUploadError('Selected image exceeds 12MB limit.');
+      return;
+    }
+
+    setUploadError(null);
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+      const dataUrl = evt.target?.result as string;
+      if (dataUrl) {
+        setAvatarUrl(dataUrl);
+        setUploadedFileName(file.name);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   useEffect(() => {
     if (isOpen) {
@@ -176,40 +207,87 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
             </h3>
 
             <div className="flex flex-col sm:flex-row items-center gap-5 p-4 rounded-xl bg-slate-950/60 border border-slate-800/80">
-              <div className="relative group">
+              <label
+                htmlFor="modal-avatar-file-input"
+                className="relative group cursor-pointer shrink-0"
+                title="Click to choose avatar image from your system"
+              >
                 <img
                   src={avatarUrl}
                   alt={displayName}
-                  className="w-16 h-16 rounded-2xl object-cover border-2 border-cyan-500/50 shadow-md"
+                  className="w-16 h-16 rounded-2xl object-cover border-2 border-cyan-500/50 shadow-md transition-transform group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-slate-950/60 rounded-2xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                  <Camera className="w-5 h-5 text-cyan-400" />
+                <div className="absolute inset-0 bg-slate-950/75 rounded-2xl flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity p-1 text-center">
+                  <Camera className="w-5 h-5 text-cyan-400 mb-0.5" />
+                  <span className="text-[8px] font-mono font-bold text-cyan-300">Choose File</span>
                 </div>
-              </div>
+              </label>
 
-              <div className="flex-1 w-full space-y-2">
-                <label className="text-[11px] font-medium text-slate-400 block">
-                  Select Preset Avatar or Custom Image URL:
-                </label>
-                <div className="flex gap-2 overflow-x-auto pb-1">
-                  {PRESET_AVATARS.map((av) => (
-                    <button
-                      key={av.id}
-                      type="button"
-                      onClick={() => setAvatarUrl(av.url)}
-                      className={`relative p-0.5 rounded-lg border transition-all cursor-pointer ${
-                        avatarUrl === av.url ? 'border-cyan-400 scale-105 ring-2 ring-cyan-500/30' : 'border-slate-800 opacity-60 hover:opacity-100'
-                      }`}
-                    >
-                      <img src={av.url} alt={av.label} className="w-8 h-8 rounded-md object-cover" />
-                    </button>
-                  ))}
+              <input
+                type="file"
+                id="modal-avatar-file-input"
+                accept="image/*"
+                onChange={handleSystemFileUpload}
+                className="hidden"
+              />
+
+              <div className="flex-1 w-full space-y-2.5">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <label className="text-[11px] font-semibold text-slate-300">
+                    Select Avatar:
+                  </label>
+                  <label
+                    htmlFor="modal-avatar-file-input"
+                    className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500/20 to-purple-500/20 hover:from-cyan-500/30 hover:to-purple-500/30 text-cyan-300 border border-cyan-500/40 text-xs font-mono font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-sm"
+                  >
+                    <Upload className="w-3.5 h-3.5 text-cyan-400" />
+                    <span>Choose Avatar From System</span>
+                  </label>
                 </div>
+
+                {uploadedFileName && (
+                  <div className="text-[10px] font-mono text-emerald-400 flex items-center gap-1.5 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/30">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <span className="truncate">Loaded system image: <strong>{uploadedFileName}</strong></span>
+                  </div>
+                )}
+
+                {uploadError && (
+                  <div className="text-[10px] font-mono text-rose-400 bg-rose-500/10 px-2.5 py-1 rounded-lg border border-rose-500/30">
+                    {uploadError}
+                  </div>
+                )}
+
+                <div className="space-y-1">
+                  <span className="text-[10px] text-slate-400 font-mono">Or select preset avatar:</span>
+                  <div className="flex gap-2 overflow-x-auto pb-1">
+                    {PRESET_AVATARS.map((av) => (
+                      <button
+                        key={av.id}
+                        type="button"
+                        onClick={() => {
+                          setAvatarUrl(av.url);
+                          setUploadedFileName(null);
+                        }}
+                        className={`relative p-0.5 rounded-lg border transition-all cursor-pointer ${
+                          avatarUrl === av.url ? 'border-cyan-400 scale-105 ring-2 ring-cyan-500/30' : 'border-slate-800 opacity-60 hover:opacity-100'
+                        }`}
+                        title={av.label}
+                      >
+                        <img src={av.url} alt={av.label} className="w-8 h-8 rounded-md object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 <input
                   type="text"
                   value={avatarUrl}
-                  onChange={(e) => setAvatarUrl(e.target.value)}
-                  placeholder="https://..."
+                  onChange={(e) => {
+                    setAvatarUrl(e.target.value);
+                    setUploadedFileName(null);
+                  }}
+                  placeholder="Or paste image URL (https://...)"
                   className="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 text-xs font-mono focus:outline-none focus:border-cyan-500"
                 />
               </div>

@@ -6,6 +6,25 @@
     <title>NeuroSphere OS - Autonomous Academic Intelligence System</title>
     <script>
       (function() {
+        // Intercept console.error and console.warn for benign Vite WebSocket notices in sandbox
+        var origError = console.error;
+        console.error = function() {
+          var msg = arguments[0];
+          if (typeof msg === 'string' && (msg.indexOf('[vite] failed to connect to websocket') !== -1 || msg.indexOf('WebSocket closed without opened') !== -1)) {
+            return;
+          }
+          origError.apply(console, arguments);
+        };
+
+        var origWarn = console.warn;
+        console.warn = function() {
+          var msg = arguments[0];
+          if (typeof msg === 'string' && (msg.indexOf('[vite] failed to connect to websocket') !== -1 || msg.indexOf('WebSocket closed without opened') !== -1)) {
+            return;
+          }
+          origWarn.apply(console, arguments);
+        };
+
         window.addEventListener('unhandledrejection', function(e) {
           if (e && e.reason) {
             var msg = String(e.reason.message || e.reason || '');

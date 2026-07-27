@@ -243,6 +243,7 @@ export default function App() {
         unreadNotificationsCount={notifications.filter((n) => !n.isRead).length}
         onLogout={handleLogout}
         userName={userSession.name}
+        userAvatarUrl={userSession.avatarUrl}
         activeRole={userSession.role}
 
         activeModule={

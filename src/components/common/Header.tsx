@@ -11,6 +11,7 @@ interface HeaderProps {
   unreadNotificationsCount?: number;
   onLogout?: () => void;
   userName?: string;
+  userAvatarUrl?: string;
   activeRole?: string;
   activeModule: string;
 }
@@ -24,6 +25,7 @@ export const Header: React.FC<HeaderProps> = ({
   unreadNotificationsCount = 0,
   onLogout,
   userName = 'S. D. Sabat',
+  userAvatarUrl,
   activeRole = 'Student',
   activeModule,
 }) => {
@@ -135,12 +137,20 @@ export const Header: React.FC<HeaderProps> = ({
 
           <button
             onClick={onOpenProfileModal || onOpenSecurityModal}
-            className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 text-xs text-slate-200 border border-slate-800 font-mono transition-all cursor-pointer"
+            className="flex items-center gap-2 px-2 py-1 rounded-lg bg-slate-900/80 hover:bg-slate-800 text-xs text-slate-200 border border-slate-800 font-mono transition-all cursor-pointer"
             title={`Logged in as ${userName} (${activeRole}) - Click to edit Profile Settings`}
           >
-            <div className="w-5 h-5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-bold flex items-center justify-center text-[10px] shrink-0">
-              {userName ? userName.charAt(0).toUpperCase() : 'U'}
-            </div>
+            {userAvatarUrl ? (
+              <img
+                src={userAvatarUrl}
+                alt={userName}
+                className="w-5 h-5 rounded-full object-cover border border-cyan-400/60 shrink-0"
+              />
+            ) : (
+              <div className="w-5 h-5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-bold flex items-center justify-center text-[10px] shrink-0">
+                {userName ? userName.charAt(0).toUpperCase() : 'U'}
+              </div>
+            )}
             <span className="font-semibold text-slate-200 hidden sm:inline max-w-[120px] truncate">{userName}</span>
             <span className="text-[10px] font-bold text-emerald-400">[{activeRole}]</span>
           </button>
